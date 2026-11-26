@@ -1,79 +1,79 @@
-<! DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<رأس>
+<head>
     <meta charset="UTF-8">
-    <اسم الميتا="عرض العرض" المحتوى="العرض=عرض الجهاز، المقياس الأولي=1.0، الحد الأقصى=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
     <title>نظام مختبر جودة المشاريع</title>
-    <link rel="Stylesheet" href="style.css">
-    <أسلوب>
-        .header-content { display: flex !important; align-items: center !important; justify-content: مسافة بين-!مهم; الفجوة: 20 بكسل! مهمة; }
-        .header-text { text-align: center !important; مرون: 1 !مهم; }
-        .header-logo محقن { الارتفاع: 80px !important; العرض: تلقائي !مهم; ملاءمة الكائن: تحتوي على !مهم; الخلفية: أبيض! مهم؛ الحشو: 5px !مهم; نصف قطر الحدود: 10 بكسل !مهم؛ }
-        .lab-logo-injected { display: block !important; الهامش: 0 أوتوماتيكي 20بكسل أوتوماتيكي !مهم; أقصى عرض: 60٪! مهم; الارتفاع: تلقائي !مهم; أقصى ارتفاع: 120 بكسل !مهم; ملاءمة الكائن: تحتوي على !مهم; نصف قطر الحدود: 8 بكسل !مهم; }
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .header-content { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 20px !important; }
+        .header-text { text-align: center !important; flex: 1 !important; }
+        .header-logo-injected { height: 80px !important; width: auto !important; object-fit: contain !important; background: white !important; padding: 5px !important; border-radius: 10px !important; }
+        .lab-logo-injected { display: block !important; margin: 0 auto 20px auto !important; max-width: 60% !important; height: auto !important; max-height: 120px !important; object-fit: contain !important; border-radius: 8px !important; }
 
-        .premium-kpi-grid { display: grid; أعمدة قالب الشبكة: تكرار (ملاءمة تلقائية، الحد الأدنى (220 بكسل، 1 بكسل)); الفجوة: 15 بكسل; الهامش السفلي: 25px; }
-        .بطاقة بريميوم { نصف قطر الحدود: 12 بكسل; الحشوة: 15 بكسل; اللون: أبيض; ظل الصندوق: 0 2 بكسل 8 بكسل RGB (0,0,0,0.05); الشاشة: مرنة; محاذاة العناصر: في الوسط; الفجوة: 12 بكسل; }
-        .premium-card .icon-box { العرض: 45px; الارتفاع: 45 بكسل; الخلفية: rgba (255، 255، 255، 0.2); نصف قطر الحد: 10 بكسل; الشاشة: مرنة; محاذاة العناصر: في الوسط; justify-content: center; حجم الخط: 22 بكسل; }
-        .premium-card .data-box span { حجم الخط: 13px; الشفافية: 0.9; العرض: كتلة; الهامش السفلي: 2 بكسل; }
-        .premium-card .data-box قوي { حجم الخط: 24 بكسل; وزن الخط: 800; }
-        .bg-green { الخلفية: تدرج خطي (135 درجة، #173f32 0٪، #2d6a52 100%); }
-        .bg-teal { خلفية: تدرج خطي (135 درجة، #0f4c47 0٪، #39745d 100%); }
-        .bg-blue { الخلفية: تدرج خطي (135 درجة، #1e3a5f 0٪، #2980b9 100%); }
-        .bg-orange { الخلفية: تدرج خطي (135 درجة، #b35900 0٪، #e67e22 100%); }
-        .bg-red { الخلفية: تدرج خطي (135 درجة، #8a3e3e 0٪، #c0392b 100%); }
-        .bg-darkred { الخلفية: تدرج خطي (135 درجة، #5e0d0d 0٪، #9b1c1c 100%); }
-        .bg-بنفسجي { الخلفية: تدرج خطي (135 درجة، #4a235a 0٪، #8e44ad 100%); }
-        .bg-رمادي { الخلفية: تدرج خطي (135 درجة، #435f6e 0٪، #6b8a99 100%); }
+        .premium-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        .premium-card { border-radius: 12px; padding: 15px; color: white; box-shadow: 0 2px 8px rgba(0,0,0,0.05); display: flex; align-items: center; gap: 12px; }
+        .premium-card .icon-box { width: 45px; height: 45px; background: rgba(255,255,255,0.2); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+        .premium-card .data-box span { font-size: 13px; opacity: 0.9; display: block; margin-bottom: 2px; }
+        .premium-card .data-box strong { font-size: 24px; font-weight: 800; }
+        .bg-green { background: linear-gradient(135deg, #173f32 0%, #2d6a52 100%); }
+        .bg-teal { background: linear-gradient(135deg, #0f4c47 0%, #39745d 100%); }
+        .bg-blue { background: linear-gradient(135deg, #1e3a5f 0%, #2980b9 100%); }
+        .bg-orange { background: linear-gradient(135deg, #b35900 0%, #e67e22 100%); }
+        .bg-red { background: linear-gradient(135deg, #8a3e3e 0%, #c0392b 100%); }
+        .bg-darkred { background: linear-gradient(135deg, #5e0d0d 0%, #9b1c1c 100%); }
+        .bg-purple { background: linear-gradient(135deg, #4a235a 0%, #8e44ad 100%); }
+        .bg-gray { background: linear-gradient(135deg, #435f6e 0%, #6b8a99 100%); }
 
-        .chart-container { background: #fff; نصف قطر الحدود: 12 بكسل؛ ظل الصندوق: 0 2 بكسل 6 بكسل RGB (0,0,0,0.03); الحدود: 1 بكسل #e0ebe5 صلب؛ الفائض: مخفي; الهامش السفلي: 20 بكسل; }
-        .chart-header { background: #f8fbfa; الحشوة: 12 بكسل في 18 بكسل; الحافة السفلية: 1 بكسل #e0ebe5 صلب؛ وزن الخط: عريض؛ اللون: #173f32; }
-        .مخطط الجسم { الحشو: 15 بكسل; الموقع: قريب؛ الارتفاع: 320 بكسل; }
-        .gauge-center-text { position: absolute; الأعلى: 45٪؛ اليسار: 50٪؛ تحويل: ترجمة (-50٪، -50٪); محاذاة النص: في الوسط؛ أحداث المؤشر: لا شيء؛ }
-        .gauge-center-text .val { font-size: 36px; وزن الخط: 800; اللون: #173f32; العرض: كتلة; }
-        .gauge-center-text .lbl { حجم الخط: 12px; اللون: #666; }
+        .chart-container { background: #fff; border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.03); border: 1px solid #e0ebe5; overflow: hidden; margin-bottom: 20px; }
+        .chart-header { background: #f8fbfa; padding: 12px 18px; border-bottom: 1px solid #e0ebe5; font-weight: bold; color: #173f32; }
+        .chart-body { padding: 15px; position: relative; height: 320px; }
+        .gauge-center-text { position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; }
+        .gauge-center-text .val { font-size: 36px; font-weight: 800; color: #173f32; display: block; }
+        .gauge-center-text .lbl { font-size: 12px; color: #666; }
 
-        @media (أقصى عرض: 900 بكسل) { .header-content { flex-direction: column !important; محاذاة النص: في الوسط !مهم; } }
-        @media الطباعة {
-            body * { visibility: visible !important; -webkit-print-color-adjust: دقيق !مهم; تعديل لون الطباعة: دقيق! مهم; تعديل اللون: دقيق !مهم; }
-            .header-logo-injected، .lab-logo-injected { display: block !important; الرؤية: مرئية! مهمة؛ -webkit-print-color-adjust: دقيق !مهم; تعديل لون الطباعة: دقيق! مهم; تعديل اللون: دقيق !مهم; }
-            .main-header, .header-content, .card-header, .navbar { -webkit-print-color-adjust: exact !important; تعديل لون الطباعة: دقيق! مهم; تعديل اللون: دقيق !مهم; الرؤية: مرئية! مهمة؛ }
-            .card.table-card { فاصل صفحة-قبل: دائما !important; }
-            #notes .card.table-card:first-of-type { فاصل صفحة-قبل: auto !important; }
+        @media (max-width: 900px) { .header-content { flex-direction: column !important; text-align: center !important; } }
+        @media print {
+            body * { visibility: visible !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
+            .header-logo-injected, .lab-logo-injected { display: block !important; visibility: visible !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
+            .main-header, .header-content, .card-header, .navbar { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; visibility: visible !important; }
+            .card.table-card { page-break-before: always !important; }
+            #notes .card.table-card:first-of-type { page-break-before: auto !important; }
         }
-    </أسلوب>
-</رأس>
-<الجسم>
+    </style>
+</head>
+<body>
 
-<فئة الرأس="الرأس الرئيسي">
-    <فئة DIV="محتوى الرأس">
-        <قسم>
+<header class="main-header">
+    <div class="header-content">
+        <div>
             <h1>نظام رخص الإخلاءات والطوارئ والملاحظات</h1>
             <p>مختبر جودة المشاريع</p>
-        </قسم>
-    </قسم>
-</رأس>
+        </div>
+    </div>
+</header>
 
-<فئة الملاحة = "شريط الملاحة">
+<nav class="navbar">
     <button onclick="showPage('dashboard')">الرئيسية</button>
     <button onclick="showPage('analytics')">لوحة القيادة التنفيذية</button>
     <button onclick="showPage('performance')">تصنيف المقاولين</button>
     <button onclick="showPage('clearance')">رخص الإخلاءات</button>
     <button onclick="showPage('emergency')">رخص الطوارئ</button>
     <button onclick="showPage('notes')">الملاحظات</button>
-</ملاحة>
+</nav>
 
-<الفئة الرئيسية="الحاوية">
+<main class="container">
 
-    <معرف القسم = "تحليلات" الفئة = "الصفحة">
-        <فئة div = "عنوان القسم">
-            <h2>لوحة المؤشرات والإحصائيات الذكية <span id="analyticsCurrentYear" style="font-size: 18px; اللون: #666;"></الفاصل></الارتفاع>
+    <section id="analytics" class="page">
+        <div class="section-title">
+            <h2>لوحة المؤشرات والإحصائيات الذكية <span id="analyticsCurrentYear" style="font-size: 18px; color: #666;"></span></h2>
             <p>تحليل متقدم ومؤشرات تفاعلية لأداء المختبر والمقاولين</p>
-        </قسم>
-        <نمط div = "display:flex; الفجوة: 10 بكسل; الهامش السفلي: 20 بكسل; justify-content:center;">
-            <فئة الزر = "BTN-primary" نمط = "الحشو: 10 بكسل 20 بكسل؛"  onclick="exportAnalyticsToExcel()"> 📥 تصدير Excel</button>
-            <فئة الزر = "BTN-primary" نمط = "الحشو: 10 بكسل 20 بكسل؛"  onclick="exportAnalyticsToPDF()"> 📄 تصدير PDF</button>
-        </قسم>
-        <فئة div = "شبكة المؤشرات الرئيسية المميزة">
+        </div>
+        <div style="display:flex; gap:10px; margin-bottom:20px; justify-content:center;">
+            <button class="btn-primary" style="padding:10px 20px;" onclick="exportAnalyticsToExcel()">📥 تصدير Excel</button>
+            <button class="btn-primary" style="padding:10px 20px;" onclick="exportAnalyticsToPDF()">📄 تصدير PDF</button>
+        </div>
+        <div class="premium-kpi-grid">
             <div class="premium-card bg-green"><div class="icon-box">📄</div><div class="data-box"><span>إجمالي التصاريح</span><strong id="kpiTotalPermits">0</strong></div></div>
             <div class="premium-card bg-teal"><div class="icon-box">⚙️</div><div class="data-box"><span>تصاريح نشطة اليوم</span><strong id="kpiActivePermits">0</strong></div></div>
             <div class="premium-card bg-blue"><div class="icon-box">📝</div><div class="data-box"><span>إجمالي الملاحظات</span><strong id="kpiTotalNotes">0</strong></div></div>
@@ -93,36 +93,36 @@
             </div>
             <div class="chart-container" style="flex:1; min-width:300px;">
                 <div class="chart-header">خريطة توزيع الأعباء (Polar Area)</div>
-                <فئة div = "chart-body"><canvas id="workDistributionChart"></canvas></div>
-            </قسم>
-        </قسم>
-        <فئة div = نمط "حاوية المخطط" = "الهامش السفلي: 20 بكسل؛">
-            <فئة div = "chart-header">تحليل أداء الجهات (مكتملة مقابل متأخرة)</div>
-            <فئة div = نمط "مخطط جسم" = "الارتفاع: 350 بكسلس;"><canvas id="notesByEntityChart"></canvas></div>
-        </قسم>
-        <فئة div = نمط "حاوية المخطط" = "الهامش السفلي: 20 بكسل؛">
-            <فئة div = "chart-header">الإحصاء السنوي والربع سنوي (للسنة الحالية)</div>
-            <فئة div = نمط "مخطط الجسم" = "الارتفاع: تلقائي; الحشو: 20 بكسل؛>
-                <نمط الجدول="العرض: 100٪; انهيار الحدود: انهيار؛ محاذاة النص: في الوسط؛">
-                    <رأس>
-                        <TR style="خلفية: #173f32; اللون: #fff;">
-                            <النمط = "الحشوة: 10 بكسل; الحدود الدقيقة: 1 بكسل #e0ebe5;">الفئة</الth>
-                            <الفئة الثانوية = نمط "رأس السنوي Q" = "الحشوة: 10 بكسل; الحدود: 1 بكسل #e0ebe5;">الربع الأول</الth>
-                            <الفئة الثانوية = نمط "رأس السنوي Q" = "الحشوة: 10 بكسل; الحدود: 1 بكسل #e0ebe5;">الربع الثاني</الth>
-                            <الفئة الثانوية = نمط "رأس السنوي Q" = "الحشوة: 10 بكسل; الحدود: 1 بكسل #e0ebe5;">الربع الثالث</th>
-                            <الفئة الثانوية = نمط "رأس السنوي Q" = "الحشوة: 10 بكسل; الحدود: 1 بكسل #e0ebe5;">الربع الرابع</الth>
-                            <النمط = "الحشوة: 10 بكسل; الحدود: 1 بكسل #e0ebe5 صلب؛ الخلفية: #245c49;">الإجمالي السنوي</السعر>
-                        </TR>
-                    </رأس>
-                    < tbody id="annualStatsTable"><tr><td colspan="6" style="الحشو: 10px; محاذاة النص: في الوسط؛">جاري حساب البيانات... </td></tr></tbody>
-                </الطاولة>
-            </قسم>
-        </قسم>
-        <فئة div = نمط "بطاقة طاولة البطاقات" = "border:1px solid #c0392b; نصف قطر الحدود: 12 بكسل; overflow: مخفي؛">
-            <فئة div = نمط "بطاقة الرأس" = "الخلفية: تدرج خطي (90 درجة، #c0392b، #e74c3c);"><h3> 🚨 ملاحظات طارئة تتطلب تدخلاً إدارياً فورياً</h3></div>
-            <فئة div = "حاوية الجدول">
-                <الطاولة>
-                    <thead><tr style="خلفية: #c0392b; اللون: أبيض؛"><th>التاريخ</th><th>رقم التصريح</th><th>المقاول</th><th>الجهة</th><th>سبب الرفض</th><th>مضى (أيام)</th><th>الخطورة</th></tr></thead>
+                <div class="chart-body"><canvas id="workDistributionChart"></canvas></div>
+            </div>
+        </div>
+        <div class="chart-container" style="margin-bottom:20px;">
+            <div class="chart-header">تحليل أداء الجهات (مكتملة مقابل متأخرة)</div>
+            <div class="chart-body" style="height: 350px;"><canvas id="notesByEntityChart"></canvas></div>
+        </div>
+        <div class="chart-container" style="margin-bottom:20px;">
+            <div class="chart-header">الإحصاء السنوي والربع سنوي (للسنة الحالية)</div>
+            <div class="chart-body" style="height: auto; padding: 20px;">
+                <table style="width: 100%; border-collapse: collapse; text-align: center;">
+                    <thead>
+                        <tr style="background: #173f32; color: #fff;">
+                            <th style="padding: 10px; border: 1px solid #e0ebe5;">الفئة</th>
+                            <th class="annual-q-header" style="padding: 10px; border: 1px solid #e0ebe5;">الربع الأول</th>
+                            <th class="annual-q-header" style="padding: 10px; border: 1px solid #e0ebe5;">الربع الثاني</th>
+                            <th class="annual-q-header" style="padding: 10px; border: 1px solid #e0ebe5;">الربع الثالث</th>
+                            <th class="annual-q-header" style="padding: 10px; border: 1px solid #e0ebe5;">الربع الرابع</th>
+                            <th style="padding: 10px; border: 1px solid #e0ebe5; background: #245c49;">الإجمالي السنوي</th>
+                        </tr>
+                    </thead>
+                    <tbody id="annualStatsTable"><tr><td colspan="6" style="padding: 10px; text-align: center;">جاري حساب البيانات...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card table-card" style="border:1px solid #c0392b; border-radius:12px; overflow:hidden;">
+            <div class="card-header" style="background: linear-gradient(90deg, #c0392b, #e74c3c);"><h3>🚨 ملاحظات طارئة تتطلب تدخلاً إدارياً فورياً</h3></div>
+            <div class="table-container">
+                <table>
+                    <thead><tr style="background: #c0392b; color: white;"><th>التاريخ</th><th>رقم التصريح</th><th>المقاول</th><th>الجهة</th><th>سبب الرفض</th><th>مضى (أيام)</th><th>الخطورة</th></tr></thead>
                     <tbody id="emergencyNotesTable"><tr><td colspan="7" style="text-align:center;">جاري فحص البيانات...</td></tr></tbody>
                 </table>
             </div>
@@ -198,25 +198,25 @@
         <div class="card search-card"><div class="card-header"><h3>🔎 البحث عن رخصة طوارئ</h3></div>
             <div class="search-row">
                 <input type="text" id="emergencySearch" placeholder="اكتب رقم رخصة الطوارئ..." autocomplete="off">
-                <فئة الbutton="btn-primary" onclick="searchEmergency()">بحث</button>
-                <class الزر="btn-secondary" onclick="clearEmergencySearch()">مسح البحث</button>
-            </قسم>
+                <button class="btn-primary" onclick="searchEmergency()">بحث</button>
+                <button class="btn-secondary" onclick="clearEmergencySearch()">مسح البحث</button>
+            </div>
             <div id="emergencySearchResult" class="search-result"></div>
-        </قسم>
-        <فئة div = "card"><div class="card-header"><h3>إدخال رخصة طوارئ</h3></div>
-            <فئة div = "شبكة الشكل">
-                < div class="form-group"><label>رقم التصريح</label><input id="emergencyPermit" type="text"></div>
-                <فئة div = "form-group" ><label>اسم المقاول</label><input id="emergency Contractor" النوع = "text"></div>
-                <فئة div = "form-group" ><label>الجهة المالكة</label><input id="emergencyOwner" type="text"></div>
+        </div>
+        <div class="card"><div class="card-header"><h3>إدخال رخصة طوارئ</h3></div>
+            <div class="form-grid">
+                <div class="form-group"><label>رقم التصريح</label><input id="emergencyPermit" type="text"></div>
+                <div class="form-group"><label>اسم المقاول</label><input id="emergencyContractor" type="text"></div>
+                <div class="form-group"><label>الجهة المالكة</label><input id="emergencyOwner" type="text"></div>
                 <div class="form-group"><label>تاريخ استلام المختبر</label><input id="labReceiveDate" type="date"></div>
-                < div class="form-group"><label>تاريخ بدء العمل</label><input id="workStartDate" type="date"></div>
-                < div class="form-group"><label>تاريخ انتهاء العمل</label><input id="workEndDate" type="date"></div>
-                <فئة div = "form-group" ><label>الموقع</label><input id="emergencyLocation" type="text"></div>
-                <فئة div = "form-group full" ><label>الصور</label><input id="emergencyImages" النوع = "file" accept="image/*" متعدد ></div>
-            </قسم>
-            <فئة div = "form-actions" ><button class = "btn-primary" onclick="saveEmergency()">حفظ الرخصة</button><button class="btn-secondary" onclick="clearEmergency()">تفريغ</button></div>
-        </قسم>
-        <فئة DIV="بطاقة جدول البطاقات"><فئة DIV="card-header"><h3>سجل رخص الطوارئ</h3></div>
+                <div class="form-group"><label>تاريخ بدء العمل</label><input id="workStartDate" type="date"></div>
+                <div class="form-group"><label>تاريخ انتهاء العمل</label><input id="workEndDate" type="date"></div>
+                <div class="form-group"><label>الموقع</label><input id="emergencyLocation" type="text"></div>
+                <div class="form-group full"><label>الصور</label><input id="emergencyImages" type="file" accept="image/*" multiple></div>
+            </div>
+            <div class="form-actions"><button class="btn-primary" onclick="saveEmergency()">حفظ الرخصة</button><button class="btn-secondary" onclick="clearEmergency()">تفريغ</button></div>
+        </div>
+        <div class="card table-card"><div class="card-header"><h3>سجل رخص الطوارئ</h3></div>
             <div class="table-container"><table><thead><tr><th>رقم التصريح</th><th>المقاول</th><th>الجهة المالكة</th><th>استلام المختبر</th><th>بدء العمل</th><th>انتهاء العمل</th><th>الموقع</th><th>الصور</th><th>الإجراءات</th></tr></thead><tbody id="emergencyTable"></tbody></table></div>
         </div>
     </section>
@@ -262,7 +262,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="script.js?v=560"></script>
+<script src="script.js?v=540"></script>
 
 <!-- إيقاف الأنيميشن لتسريع الجوال -->
 <script>
@@ -272,45 +272,45 @@ if (typeof Chart !== 'undefined') {
 </script>
 
 <!-- الشعارات -->
-<نص>
-وثيقة. addEventListener("DOMContentLoaded"، دالة() {
+<script>
+document.addEventListener("DOMContentLoaded", function() {
     const amanahLogoUrl = "https://z-cdn-media.chatglm.cn/files/14388a2b-5b5d-42d4-8e2f-ac93f8ede780.jpeg?auth_key=1887326183-5ce98f505449411fb3298ff8de264250-0-b067337c641d6b6447fcb70ea49bc8c3";
     const labLogoUrl = "https://z-cdn-media.chatglm.cn/files/6222b48e-df16-4cef-8578-44b41893fc0e.jpeg?auth_key=1887326183-74b52225407b4b17ba4f3e9406b863d1-0-e1d1a0fe8d683b6a3c118333f8ce6900";
-    const headerالمحتوى = المستند. querySelector('.header-content');
-    إذا (headerContent و & !document.getElementById('injected-amanah-logo')) {
-        const h1 = محتوى الرأس. querySelector('h1'); const p = محتوى الرأس. querySelector('p');
-        إذا (h1 & p) { const textDiv = document.createElement('div'); textDiv. className = 'نص الرأس'; textDiv. appendChild(h1); textDiv. appendChild(p)؛ محتوى الرأس. appendChild(textDiv); }
-        const amanahImg = وثيقة. createElement('img'); amanahImg. id = 'الشعار المحقون'; amanahImg. src = amanahLogoUrl; amanahImg. className = 'حقنة الشعار في الرأس'; محتوى الرأس. prepend(amanahImg);
+    const headerContent = document.querySelector('.header-content');
+    if (headerContent && !document.getElementById('injected-amanah-logo')) {
+        const h1 = headerContent.querySelector('h1'); const p = headerContent.querySelector('p');
+        if (h1 && p) { const textDiv = document.createElement('div'); textDiv.className = 'header-text'; textDiv.appendChild(h1); textDiv.appendChild(p); headerContent.appendChild(textDiv); }
+        const amanahImg = document.createElement('img'); amanahImg.id = 'injected-amanah-logo'; amanahImg.src = amanahLogoUrl; amanahImg.className = 'header-logo-injected'; headerContent.prepend(amanahImg);
     }
-    const passwordInput = document. querySelector('input[type="password"]');
-    إذا (passwordInput و & !document.getElementById('injected-lab-logo')) {
-        const allImages = مستند. querySelectorAll('img');
- allImages. forEach(img => { إذا (img.id !== 'injected-amanah-logo' && img. id !== 'injected-lab-logo') { img.id = 'injected-lab-logo'; img. src = labLogoUrl; img. className = 'lab-logo-injected'; } });
+    const passwordInput = document.querySelector('input[type="password"]');
+    if (passwordInput && !document.getElementById('injected-lab-logo')) {
+        const allImages = document.querySelectorAll('img');
+        allImages.forEach(img => { if (img.id !== 'injected-amanah-logo' && img.id !== 'injected-lab-logo') { img.id = 'injected-lab-logo'; img.src = labLogoUrl; img.className = 'lab-logo-injected'; } });
     }
 });
-</نص>
+</script>
 
 
 <!-- ====================================================== -->
 <!-- الحذف السريع (يحذف محلياً فوراً، ثم يحذف من السحابة بالخلفية) -->
 <!-- ====================================================== -->
-<نص>
-وثيقة. addEventListener('click', function(e) {
-    const btn = e.target. أقرب ('.delete');
-    إذا (!btn) عاد;
- e.preventDefault(); ه.إيقاف الانتشار الفوري();
-    إذا (!confirm("هل أنت متأكد من الحذف؟")) عودة;
+<script>
+document.addEventListener('click', function(e) {
+    const btn = e.target.closest('.delete');
+    if (!btn) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (!confirm("هل أنت متأكد من الحذف؟")) return;
 
-    حاول {
-        const row = btn. الأقرب('tr');
-        const tbody = row ? تجديف. أقرب ('tbody') : null;
-        إذا (!row || !tbody) يعود;
+    try {
+        const row = btn.closest('tr');
+        const tbody = row ? row.closest('tbody') : null;
+        if (!row || !tbody) return;
 
-        const permitCell = صف. querySelector('td');
-        const permitValue = permitCell ? تصريح خلية. innerText. trim() : "";
+        const permitCell = row.querySelector('td');
+        const permitValue = permitCell ? permitCell.innerText.trim() : "";
         let tableName = "";
-        إذا (tbody.id === 'clearanceTable') tableName = 'clearances';
-        وإلا إذا (tbody.id === 'emergencyTable') tableName = 'حالات الطوارئ';
+        if (tbody.id === 'clearanceTable') tableName = 'clearances';
+        else if (tbody.id === 'emergencyTable') tableName = 'emergencies';
         else if (tbody.id === 'notesTable') tableName = 'notes';
         else return;
 
@@ -327,39 +327,39 @@ if (typeof Chart !== 'undefined') {
             setTimeout(async () => {
                 try {
                     if (item && item.id && typeof initSupabase === 'function') {
-                        const client = waitit initSupabase();
-                        إذا كان (العميل) ينتظر العميل. from(tableName). delete(). EQ('id'، عنصر.التعريف);
+                        const client = await initSupabase();
+                        if (client) await client.from(tableName).delete().eq('id', item.id);
                     }
-                } Catch (آه) { console.error("حذف BG:", err); }
+                } catch (err) { console.error("BG delete:", err); }
             }, 50);
         }
-    } Catch (آه) { console.error("خطأ في الحذف:"، خطأ خاطئ)؛ }
+    } catch (err) { console.error("Delete error:", err); }
 });
-</نص>
+</script>
 
 <!-- ====================================================== -->
 <!-- عرض الملاحظات المصنفة -->
 <!-- ====================================================== -->
-<نص>
-نافذة. renderNotes = دالة() {
-    const tbody = document. getElementById('notesTable'); إذا (!tbody) أعدت;
-    دع HTML = '';
-    إذا (نوع الملاحظات === 'غير معرف' || ملاحظات.الطول === 0) { tbody.innerHTML = '<tr><td colspan="10">لا توجد ملاحظات مسجلة</td></tr>'; عودة; }
-    التصنيفات = ["مشاريع الأمانة"، "المياه الوطنية"، "الكهرباء"، "الاتصالات"، "مشاريع خاصة"];
- الفئات. forEach(دالة (فئة) {
-        const categoryNotes = notes. filter(function(item) { return (item.اكتب || "مشاريع الأمانة") === الفئة؛ });
-        إذا (categoryNotes).الطول === 0) العودة;
- HTML += '<tr class="note-category-row"><td colspan="10" style="font-weight:bold; text-align:right; الحشو: 12px; الخلفية:#eaf3ee; اللون:#1d4d3d; الحافة السفلية:2px solid #1d4d3d; font-size:15px;" > 📁 ' + فئة + '</td></tr>';
- categorynotes. forEach(function(item) {
-            const index = الملاحظات. indexOf(بند); const late = (نوع isLate === 'دالة') ؟ isLate (عنصر) : false;
-            let status = item. هل تم الانتهاء منه؟ '<span class="status-done"> ✅ تم التعديل</span>' : (متأخر ؟ '<span class="status-open"> 🔴 متأخرة</span>' : '<span class="status-follow">قيد المتابعة</span>');
+<script>
+window.renderNotes = function() {
+    const tbody = document.getElementById('notesTable'); if (!tbody) return;
+    let html = '';
+    if (typeof notes === 'undefined' || notes.length === 0) { tbody.innerHTML = '<tr><td colspan="10">لا توجد ملاحظات مسجلة</td></tr>'; return; }
+    const categories = ["مشاريع الأمانة", "المياه الوطنية", "الكهرباء", "الاتصالات", "مشاريع خاصة"];
+    categories.forEach(function(category) {
+        const categoryNotes = notes.filter(function(item) { return (item.type || "مشاريع الأمانة") === category; });
+        if (categoryNotes.length === 0) return;
+        html += '<tr class="note-category-row"><td colspan="10" style="font-weight:bold; text-align:right; padding:12px; background:#eaf3ee; color:#1d4d3d; border-bottom:2px solid #1d4d3d; font-size:15px;">📁 ' + category + '</td></tr>';
+        categoryNotes.forEach(function(item) {
+            const index = notes.indexOf(item); const late = (typeof isLate === 'function') ? isLate(item) : false;
+            let status = item.completed ? '<span class="status-done">✅ تم التعديل</span>' : (late ? '<span class="status-open">🔴 متأخرة</span>' : '<span class="status-follow">قيد المتابعة</span>');
             let imagesHTML = "<span>لا توجد صور</span>";
-            إذا (العنصر.قبل || العنصر. بعد) {
- صورHTML = "";
-                إذا (العنصر.قبل) imagesHTML += '<div style="display:inline-block; text-align:center; margin:2px;" ><small>قبل</small><br>' + imageThumb(item.قبل ذلك، "صورة الملاحظة") + '</DIV>';
-                إذا (العنصر.after) imagesHTML += '<div style="display:inline-block; text-align:center; margin:2px;" ><small>بعد</small><br>' + imageThumb(item.بعد، "صورة الملاحظة بعد التعديل") + '</div>';
+            if (item.before || item.after) {
+                imagesHTML = "";
+                if (item.before) imagesHTML += '<div style="display:inline-block; text-align:center; margin:2px;"><small>قبل</small><br>' + imageThumb(item.before, "صورة الملاحظة") + '</div>';
+                if (item.after) imagesHTML += '<div style="display:inline-block; text-align:center; margin:2px;"><small>بعد</small><br>' + imageThumb(item.after, "صورة الملاحظة بعد التعديل") + '</div>';
             }
- HTML += '<tr' + (متأخر؟ 'style="background:#fff0f0;"' : "") + '><td>' + (عنصر.تاريخ || """) + '</td><td>' + (عنصر.اكتب || "مشاريع الأمانة") + '</td><td>' + (عنصر.تصريح || """) + '</td><td>' + (بند.مقاول || """) + '</td><td>' + (عنصر.المالك || """) + '</td><td>' + (بند.السبب || """) + '</td><td>' + (عنصر.الإجراء || """) + '</td><td>' + الحالة + '</td><td>' + imagesHTML + '</td><td><button class="edit" onclick="editNote(' + index + ')">تعديل</button><button class="delete" onclick="window.deleteNote(' + index + ')">حذف</button></td></tr>';
+            html += '<tr ' + (late ? 'style="background:#fff0f0;"' : "") + '><td>' + (item.date || "") + '</td><td>' + (item.type || "مشاريع الأمانة") + '</td><td>' + (item.permit || "") + '</td><td>' + (item.contractor || "") + '</td><td>' + (item.owner || "") + '</td><td>' + (item.reason || "") + '</td><td>' + (item.action || "") + '</td><td>' + status + '</td><td>' + imagesHTML + '</td><td><button class="edit" onclick="editNote(' + index + ')">تعديل</button><button class="delete" onclick="window.deleteNote(' + index + ')">حذف</button></td></tr>';
         });
     });
     tbody.innerHTML = html;
@@ -416,26 +416,26 @@ async function exportClearancesToPDF() {
             rows += '<tr><td style="text-align:center;border:1px solid #999;padding:6px;">'+(i+1)+'</td><td style="border:1px solid #999;padding:6px;">'+(item.permit||"")+'</td><td style="border:1px solid #999;padding:6px;">'+(item.contractor||"")+'</td><td style="border:1px solid #999;padding:6px;">'+(item.owner||"")+'</td><td style="border:1px solid #999;padding:6px;">'+(item.location||"")+'</td><td style="border:1px solid #999;padding:6px;">'+imagesHTML+'</td></tr>';
         }
         var content = '<div dir="rtl" style="font-family:Arial,sans-serif;width:1000px;"><div style="text-align:center;border-bottom:3px solid #173f32;padding-bottom:8px;margin-bottom:15px;"><h2 style="color:#173f32;margin:0;">نظام مختبر جودة المشاريع</h2><h3 style="color:#333;margin:8px 0 4px;">تقرير رخص الإخلاءات</h3></div><table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#173f32;color:#fff;"><th style="padding:8px;border:1px solid #999;">م</th><th style="padding:8px;border:1px solid #999;">رقم التصريح</th><th style="padding:8px;border:1px solid #999;">اسم المقاول</th><th style="padding:8px;border:1px solid #999;">الجهة المالكة</th><th style="padding:8px;border:1px solid #999;">الموقع</th><th style="padding:8px;border:1px solid #999;">الصور</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
-        html2pdf(). set({ margin: 10, file name: 'تقرير_رخص_الإخلاءات.pdf', image: { type: 'jpeg', الجودة: 0.95 }, html2canvas: { scale: getPDFScale(), useCORS: true, windowWidth: 1200, logging: false }, jsPDF: { unit: 'mm', الصيغة: 'A4'، الاتجاه: 'أفقي' } }). from(content). حفظ();
-    } catch(err) { alert("خطأ: " + خطأرسالة); }
+        html2pdf().set({ margin: 10, filename: 'تقرير_رخص_الإخلاءات.pdf', image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: getPDFScale(), useCORS: true, windowWidth: 1200, logging: false }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' } }).from(content).save();
+    } catch(err) { alert("خطأ: " + err.message); }
 }
 
-تصدير دالة غير متزامنة EmergenciesToPDF() {
-    إذا (نوع html2pdf === 'غير معرف') { alert("جاري تحميل مكتبة PDF..."); عودة; }
-    إذا (حالات الطوارئ.الطول === 0) { alert("لا توجد بيانات"); عودة; }
-    حاول {
-        صفوف var = "";
-        ل (var i = 0؛ i < حالات الطوارئ.الطول؛ i++) {
-            بند var = حالات الطوارئ[i];
-            صور varHTML = "";
-            إذا (العنصر.صور & عنصر. صور. الطول > 0) {
-                ل (var j = 0; j < البند.صور. الطول؛ j++) {
-                    var src = انتظار getImgSrc(عنصر.صور[j]);
-                    إذا (src) imagesHTML += '<img src="' + src + '" style="width:60px; الارتفاع: 60 بكسل; ملاءمة للجسم: تغطية; نصف قطر الحدود: 4px; الهامش: 2px;" >';
+async function exportEmergenciesToPDF() {
+    if (typeof html2pdf === 'undefined') { alert("جاري تحميل مكتبة PDF..."); return; }
+    if (emergencies.length === 0) { alert("لا توجد بيانات"); return; }
+    try {
+        var rows = "";
+        for (var i = 0; i < emergencies.length; i++) {
+            var item = emergencies[i];
+            var imagesHTML = "";
+            if (item.images && item.images.length > 0) {
+                for (var j = 0; j < item.images.length; j++) {
+                    var src = await getImgSrc(item.images[j]);
+                    if (src) imagesHTML += '<img src="' + src + '" style="width:60px;height:60px;object-fit:cover;border-radius:4px;margin:2px;">';
                 }
             }
-            إذا (!imagesHTML) imagesHTML = '<span style="color:#999; حجم الخط: 11px;" >لا توجد صور</span>';
- الصفوف += '<tr><td style="text-align:center; الحدود: 1px صلب #999; الحشو: 6 بكسل؛" >'+(i+1)+'</td><td style="border:1px solid #999; الحشو: 6 بكسل؛" >'+(العنصر.تصريح||""")+'</td><td style="border:1px solid #999; الحشو: 6 بكسل؛" >'+(العنصر.مقاول||""")+'</td><td style="border:1px solid #999; الحشو: 6 بكسل؛" >'+(العنصر.المالك||""")+'</td><td style="text-align:center; الحدود: 1px صلب #999; الحشو: 6 بكسل؛" >'+(العنصر.استلام lab||""")+'</td><td style="text-align:center; الحدود: 1px صلب #999; الحشو: 6 بكسل؛" >'+(العنصر.ابدأ||""")+'</td><td style="text-align:center; الحدود: 1px صلب #999; الحشو: 6 بكسل؛" >'+(العنصر.النهاية||""")+'</td><td style="border:1px solid #999; الحشو: 6 بكسل؛" >'+(العنصر.الموقع||""")+'</td><td style="border:1px صلب #999; الحشو: 6 بكسل؛" >'+imagesHTML+'</td></tr>';
+            if (!imagesHTML) imagesHTML = '<span style="color:#999;font-size:11px;">لا توجد صور</span>';
+            rows += '<tr><td style="text-align:center;border:1px solid #999;padding:6px;">'+(i+1)+'</td><td style="border:1px solid #999;padding:6px;">'+(item.permit||"")+'</td><td style="border:1px solid #999;padding:6px;">'+(item.contractor||"")+'</td><td style="border:1px solid #999;padding:6px;">'+(item.owner||"")+'</td><td style="text-align:center;border:1px solid #999;padding:6px;">'+(item.labReceive||"")+'</td><td style="text-align:center;border:1px solid #999;padding:6px;">'+(item.start||"")+'</td><td style="text-align:center;border:1px solid #999;padding:6px;">'+(item.end||"")+'</td><td style="border:1px solid #999;padding:6px;">'+(item.location||"")+'</td><td style="border:1px solid #999;padding:6px;">'+imagesHTML+'</td></tr>';
         }
         var content = '<div dir="rtl" style="font-family:Arial,sans-serif;width:1000px;"><div style="text-align:center;border-bottom:3px solid #173f32;padding-bottom:8px;margin-bottom:15px;"><h2 style="color:#173f32;margin:0;">نظام مختبر جودة المشاريع</h2><h3 style="color:#333;margin:8px 0 4px;">تقرير رخص الطوارئ</h3></div><table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#173f32;color:#fff;"><th style="padding:8px;border:1px solid #999;">م</th><th style="padding:8px;border:1px solid #999;">رقم التصريح</th><th style="padding:8px;border:1px solid #999;">اسم المقاول</th><th style="padding:8px;border:1px solid #999;">الجهة المالكة</th><th style="padding:8px;border:1px solid #999;">استلام المختبر</th><th style="padding:8px;border:1px solid #999;">بداية العمل</th><th style="padding:8px;border:1px solid #999;">انتهاء العمل</th><th style="padding:8px;border:1px solid #999;">الموقع</th><th style="padding:8px;border:1px solid #999;">الصور</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
         html2pdf().set({ margin: 10, filename: 'تقرير_رخص_الطوارئ.pdf', image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: getPDFScale(), useCORS: true, windowWidth: 1200, logging: false }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' } }).from(content).save();
@@ -517,10 +517,10 @@ function renderAnalyticsPage() {
     notes.forEach(function(n) { var q = getQuarter(n.date); if (q !== -1) { totalAnnual.notes++; if (q === 1) q1.notes++; else if (q === 2) q2.notes++; else if (q === 3) q3.notes++; else q4.notes++; } });
     var annualTable = document.getElementById('annualStatsTable');
     if (annualTable) {
- anualTable. innerHTML = '<tr style="background: #f8fbga;" ><td style="حشوة: 10px; الحدود: 1 بكسل #e0ebe5 صلب؛ وزن الخط: عريض؛" >رخص الإخلاء</td><td style="حشو: 10px; الحواف: 1 بكسل #e0ebe5 صلب ;" >'+q1. المسافة +'</td><td style="الحشو: 10 بكسل؛ الحد: 1 بكسل صلب #e0ebe5;" >'+q2. المسافة الصافية+'</td><td style="الحشو: 10 بكسل؛ الحد: 1 بكسل #e0ebe5;" >'+q3. المسافة + '</td><td style="الحشو: 10 بكسل؛ الحد: 1 بكسل صلب #e0ebe5;" >'+q4. المسافة الصافية+'</td><td style="حشو: 10 بكسل؛ الحد: 1 بكسل صلب #e0ebe5؛ وزن الخط: عريض؛ اللون: #245c49;" >'+إجمالي السنوي. المساحة +'</td></tr><tr style="background: #fff;" ><td style="حشوة: 10px; الحدود: 1 بكسل #e0ebe5 صلب؛ وزن الخط: عريض؛" >رخص الطوارئ</td><td style="حشوة: 10px; الحواف: 1 بكسل #e0ebe5 صلب ;" >'+q1. طوارئ+'</td><td style="الحشو: 10px; الحواف: 1px solid #e0ebe5;" >'+q2. طوارئ+'</td><td style="حشو: 10px; الحواف: 1px solid #e0ebe5;" >'+q3. emergency+'</td><td style="حشو: 10px; الحواف: 1px صلبة #e0ebe5;" >'+q4. emergency+'</td><td style="حشو: 10px; الإطار: 1px صلبة #e0ebe5; وزن الخط: عريض; اللون: #245c49;" >'+إجمالي السنوي. طوارئ+'</td></tr><tr style="background: #f8fbga;" ><td style="حشوة: 10px; الحدود: 1 بكسل #e0ebe5 صلب؛ وزن الخط: عريض؛" >الملاحظات</td><td style="الحشوة: 10px; الحواف: 1 بكسل #e0ebe5 صلب ;" >'+q1. notes+'</td><td style="حشو: 10px; الحدود: 1px solid #e0ebe5;" >'+q2. notes+'</td><td style="حشو: 10px; الحدود: 1px solid #e0ebe5;" >'+q3. notes+'</td><td style="حشو: 10px; الحدود: 1px solid #e0ebe5;" >'+q4. ملاحظات+'</td><td style="حشو: 10px; حدود: 1px solid #e0ebe5; وزن الخط: عريض; اللون: #245c49;" >'+إجمالي السنوي. ملاحظات+'</td></tr>';
+        annualTable.innerHTML = '<tr style="background: #f8fbga;"><td style="padding: 10px; border: 1px solid #e0ebe5; font-weight: bold;">رخص الإخلاء</td><td style="padding: 10px; border: 1px solid #e0ebe5;">'+q1.clearance+'</td><td style="padding: 10px; border: 1px solid #e0ebe5;">'+q2.clearance+'</td><td style="padding: 10px; border: 1px solid #e0ebe5;">'+q3.clearance+'</td><td style="padding: 10px; border: 1px solid #e0ebe5;">'+q4.clearance+'</td><td style="padding: 10px; border: 1px solid #e0ebe5; font-weight: bold; color: #245c49;">'+totalAnnual.clearance+'</td></tr><tr style="background: #fff;"><td style="padding: 10px; border: 1px solid #e0ebe5; font-weight: bold;">رخص الطوارئ</td><td style="padding: 10px; border: 1px solid #e0ebe5;">'+q1.emergency+'</td><td style="padding: 10px; border: 1px solid #e0ebe5;">'+q2.emergency+'</td><td style="padding: 10px; border: 1px solid #e0ebe5;">'+q3.emergency+'</td><td style="padding: 10px; border: 1px solid #e0ebe5;">'+q4.emergency+'</td><td style="padding: 10px; border: 1px solid #e0ebe5; font-weight: bold; color: #245c49;">'+totalAnnual.emergency+'</td></tr><tr style="background: #f8fbga;"><td style="padding: 10px; border: 1px solid #e0ebe5; font-weight: bold;">الملاحظات</td><td style="padding: 10px; border: 1px solid #e0ebe5;">'+q1.notes+'</td><td style="padding: 10px; border: 1px solid #e0ebe5;">'+q2.notes+'</td><td style="padding: 10px; border: 1px solid #e0ebe5;">'+q3.notes+'</td><td style="padding: 10px; border: 1px solid #e0ebe5;">'+q4.notes+'</td><td style="padding: 10px; border: 1px solid #e0ebe5; font-weight: bold; color: #245c49;">'+totalAnnual.notes+'</td></tr>';
     }
 }
-setTimeout(renderAnalyticsPage، 1500);
+setTimeout(renderAnalyticsPage, 1500);
 
 function getAnalyticsData() {
     if (typeof clearances === 'undefined') return null;
@@ -539,10 +539,10 @@ function exportAnalyticsToPDF() {
     var chartImg = ""; var ctx1 = document.getElementById('complianceGaugeChart'); if (ctx1) chartImg = '<div style="text-align:center; margin-bottom:15px;"><img src="' + ctx1.toDataURL('image/png') + '" style="max-width:300px; height:auto;"></div>';
     var rows = ""; if (data.lateNotes.length === 0) rows = '<tr><td colspan="7" style="text-align:center; padding:10px;">لا توجد ملاحظات طارئة حالياً ✅</td></tr>';
     else data.lateNotes.forEach(function(n, i) { var days = (typeof daysPassed === 'function') ? daysPassed(n.date) : 0; rows += '<tr><td style="text-align:center; border:1px solid #999; padding:6px;">' + (i + 1) + '</td><td style="text-align:center; border:1px solid #999; padding:6px;">' + (n.date || "") + '</td><td style="text-align:center; border:1px solid #999; padding:6px;">' + (n.permit || "") + '</td><td style="border:1px solid #999; padding:6px;">' + (n.contractor || "") + '</td><td style="border:1px solid #999; padding:6px;">' + (n.type || "") + '</td><td style="border:1px solid #999; padding:6px;">' + (n.reason || "") + '</td><td style="text-align:center; border:1px solid #999; padding:6px; color:#b3402a; font-weight:bold;">' + days + ' يوم</td></tr>'; });
-    محتوى var = '<div dir="rtl" style="font-family:Arial,sans-serif; العرض: 1000 بكسل؛ ><div style="text-align:center; الحافة السفلية: 3 بكسل #173f32 صلب؛ الحشوة القاعية: 8 بكسل; الهامش السفلي: 15px;" ><نمط h2="color:#173f32; الهامش: 0;" >نظام مختبر جودة المشاريع</h2><h3 style="color:#333; الهامش: 8 بكسل 0 4 بكسل؛" >لوحة المؤشرات والإحصائيات</h3></div><div style="display:flex; justify-content:space-around; الهامش السفلي: 20px;" ><div style="text-align:center; خلفية: #f4f7f5; الحشوة: 15 بكسل; نصف قطر الحدود: 8 بكسل; الحدود: 1px صلبة #ccc;" ><h4>رخص الإخلاء</h4><h2 style="color:#245c49; الهامش: 0;" >'+data. الإجماليات["رخص الإخلاء"]+'</h2></div><div style="text-align:center; خلفية: #f4f7f5; الحشوة: 15 بكسل; نصف قطر الحدود: 8 بكسل; الحدود: 1px صلبة #ccc;" ><h4>رخص الطوارئ</h4><h2 style="color:#245c49; الهامش: 0;" >'+data. الإجماليات["رخص الطوارئ"]+'</h2></div><div style="text-align:center; خلفية: #f4f7f5; الحشوة: 15 بكسل; نصف قطر الحدود: 8 بكسل; الحدود: 1px صلبة #ccc;" ><h4>إجمالي الملاحظات</h4><h2 style="color:#245c49; الهامش: 0;" >'+البيانات. الإجماليات["إجمالي الملاحظات"]+'</h2></div><div style="text-align:center; خلفية: #fff0f0؛ الحشوة: 15 بكسل; نصف قطر الحدود: 8 بكسل; الحدود: 1 بكسل #b3402a صلب ;" ><h4>ملاحظات طارئة</h4><h2 style="color:#b3402a; الهامش: 0;" >'+data. الإجماليات["ملاحظات طارئة"]+'</h2></div></div>'+chartImg+'<h3 style="color:#b3402a; الحافة السفلية: 2 بكسل #b3402a صلب؛ الحشو القاعي: 5px;" > 🚨 ملاحظات طارئة تتطلب تدخلاً فورياً</h3><table style="width:100٪; border-collapse: collapse; الهامش الأعلى: 10px;" ><thead><tr style="background:#b3402a; اللون: #fff;" ><th style="حشوة:8px; الحدود: 1px صلب #999;" >م</th><th style="الحشوة:8px; الحدود: 1px صلب #999;" >التاريخ</th><th style="الحشوة:8px; الحدود: 1px صلب #999;" >رقم التصريح</th><th style="padding:8px; الحدود: 1px صلب #999;" >المقاول</th><th style="الحشوة:8px; الحدود: 1px صلب #999;" >الجهة</th><th style="حشوة:8px; الحدود: 1px صلب #999;" >سبب الرفض</th><th style="الحشوة:8px; الحدود: 1px صلب #999;" >مضى</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
-    html2pdf(). set({ margin: 10, file name: 'تقرير_المؤشرات_والإحصائيات.pdf', image: { type: 'jpeg', الجودة: 0.95 }, html2canvas: { scale: getPDFScale(), useCORS: true, windowWidth: 1200, logging: false }, jsPDF: { unit: 'mm' ، الصيغة: 'a4'، الاتجاه: 'landscape' } }). from(content). حفظ();
+    var content = '<div dir="rtl" style="font-family:Arial,sans-serif;width:1000px;"><div style="text-align:center;border-bottom:3px solid #173f32;padding-bottom:8px;margin-bottom:15px;"><h2 style="color:#173f32;margin:0;">نظام مختبر جودة المشاريع</h2><h3 style="color:#333;margin:8px 0 4px;">لوحة المؤشرات والإحصائيات</h3></div><div style="display:flex;justify-content:space-around;margin-bottom:20px;"><div style="text-align:center;background:#f4f7f5;padding:15px;border-radius:8px;border:1px solid #ccc;"><h4>رخص الإخلاء</h4><h2 style="color:#245c49;margin:0;">'+data.totals["رخص الإخلاء"]+'</h2></div><div style="text-align:center;background:#f4f7f5;padding:15px;border-radius:8px;border:1px solid #ccc;"><h4>رخص الطوارئ</h4><h2 style="color:#245c49;margin:0;">'+data.totals["رخص الطوارئ"]+'</h2></div><div style="text-align:center;background:#f4f7f5;padding:15px;border-radius:8px;border:1px solid #ccc;"><h4>إجمالي الملاحظات</h4><h2 style="color:#245c49;margin:0;">'+data.totals["إجمالي الملاحظات"]+'</h2></div><div style="text-align:center;background:#fff0f0;padding:15px;border-radius:8px;border:1px solid #b3402a;"><h4>ملاحظات طارئة</h4><h2 style="color:#b3402a;margin:0;">'+data.totals["ملاحظات طارئة"]+'</h2></div></div>'+chartImg+'<h3 style="color:#b3402a;border-bottom:2px solid #b3402a;padding-bottom:5px;">🚨 ملاحظات طارئة تتطلب تدخلاً فورياً</h3><table style="width:100%;border-collapse:collapse;margin-top:10px;"><thead><tr style="background:#b3402a;color:#fff;"><th style="padding:8px;border:1px solid #999;">م</th><th style="padding:8px;border:1px solid #999;">التاريخ</th><th style="padding:8px;border:1px solid #999;">رقم التصريح</th><th style="padding:8px;border:1px solid #999;">المقاول</th><th style="padding:8px;border:1px solid #999;">الجهة</th><th style="padding:8px;border:1px solid #999;">سبب الرفض</th><th style="padding:8px;border:1px solid #999;">مضى</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+    html2pdf().set({ margin: 10, filename: 'تقرير_المؤشرات_والإحصائيات.pdf', image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: getPDFScale(), useCORS: true, windowWidth: 1200, logging: false }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' } }).from(content).save();
 }
-</نص>
+</script>
 
 <!-- ====================================================== -->
 <!-- تصنيف المقاولين -->
@@ -569,63 +569,63 @@ function getPerformanceDataArray() {
     clearances.concat(emergencies || []).forEach(function(p) { var n = (p.contractor || "غير معروف").trim(); if (n) { if (!stats[n]) stats[n] = { permits: 0, notes: 0 }; stats[n].permits++; } });
     notes.forEach(function(n) { var name = (n.contractor || "غير معروف").trim(); if (name) { if (!stats[name]) stats[name] = { permits: 0, notes: 0 }; stats[name].notes++; } });
     var arr = []; var i = 1;
-    الموضوع. مفاتيح (إحصائيات). forEach(function(name) { var d = stats[name]; var r = d.permits > 0 ؟ (ملاحظات / تصاريح د) * 100 : 0; arr.push({ "م": i++, "اسم المقاول": name, "إجمالي التصاريح": d.permits, "إجمالي الملاحظات": d.notes, "نسبة الأخطاء (٪)": r.toFixed(1), "التصنيف": r === 0 ? 'ممتاز (A)' : r <= 30 ؟ 'جيد (B)' : r <= 60 ؟ 'متوسط (C)' : 'خطر عالي (D)' }); });
-    arr إرجاع؛
+    Object.keys(stats).forEach(function(name) { var d = stats[name]; var r = d.permits > 0 ? (d.notes / d.permits) * 100 : 0; arr.push({ "م": i++, "اسم المقاول": name, "إجمالي التصاريح": d.permits, "إجمالي الملاحظات": d.notes, "نسبة الأخطاء (%)": r.toFixed(1), "التصنيف": r === 0 ? 'ممتاز (A)' : r <= 30 ? 'جيد (B)' : r <= 60 ? 'متوسط (C)' : 'خطر عالي (D)' }); });
+    return arr;
 }
-تصدير الدالة PerformanceToExcel() {
-    إذا (نوع XLSX === 'غير معرف') يعيد تنبيه("جاري تحميل مكتبة Excel..."); var data = getPerformanceDataArray(); إذا (data.الطول === 0) تنبيه إرجاع("لا توجد بيانات");
-    var ws = XLSX. الخدمات. json_to_sheet(بيانات)؛ ws["!cols"] = [{ wch: 5 }, { wch: 25 }, { wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 15 }];
-    var wb = XLSX. الخدمات. book_new(); XLSX. الخدمات. book_append_sheet(wb, ws, "تصنيف المقاولين");
-    إذا (!wb.Workbook) wb. المصنف = {}; إذا (!wb.كتاب العمل. الإطلالات) WB. كتاب العمل. المشاهدات = []; WB. كتاب العمل. المشاهد. push({ RTL: true }); XLSX. writeFile(wb, "تقرير_تصنيف_المقاولين.xlsx");
+function exportPerformanceToExcel() {
+    if (typeof XLSX === 'undefined') return alert("جاري تحميل مكتبة Excel..."); var data = getPerformanceDataArray(); if (data.length === 0) return alert("لا توجد بيانات");
+    var ws = XLSX.utils.json_to_sheet(data); ws["!cols"] = [{ wch: 5 }, { wch: 25 }, { wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 15 }];
+    var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "تصنيف المقاولين");
+    if (!wb.Workbook) wb.Workbook = {}; if (!wb.Workbook.Views) wb.Workbook.Views = []; wb.Workbook.Views.push({ RTL: true }); XLSX.writeFile(wb, "تقرير_تصنيف_المقاولين.xlsx");
 }
-دالة تصدير الأداء إلى PDF() {
-    إذا (نوع html2pdf === 'غير معرف') إرجاع تنبيه("جاري تحميل مكتبة PDF..."); var data = getPerformanceDataArray(); إذا (data.الطول === 0) { alert("لا توجد بيانات للتصدير"); عودة; }
-    var barChartImg = ""; var barCanvas = المستند. getElementById ('مخطط الشريط للمقاول'); إذا (barCanvas) barChartImg = '<div style="text-align:center; margin-bottom:15px;" ><h3 style="color:#1d4d3d;" >مقارنة التصاريح بالملاحظات</h3><img src="' + barCanvas. toDataURL('image/png') + '" style="max-width:100٪; height:auto;" ></div>';
-    var pieChartImg = ""; var pieCanvas = document. getElementById('classificationPieChart'); إذا (pieCanvas) pieChartImg = '<div style="text-align:center; margin-bottom:15px;" ><h3 style="color:#1d4d3d;" >توزيع تصنيف المقاولين</h3><img src="' + pieCanvas. toDataURL('image/png') + '" style="max-width:300px; height:auto;" ></div>';
+function exportPerformanceToPDF() {
+    if (typeof html2pdf === 'undefined') return alert("جاري تحميل مكتبة PDF..."); var data = getPerformanceDataArray(); if (data.length === 0) { alert("لا توجد بيانات للتصدير"); return; }
+    var barChartImg = ""; var barCanvas = document.getElementById('contractorBarChart'); if (barCanvas) barChartImg = '<div style="text-align:center; margin-bottom:15px;"><h3 style="color:#1d4d3d;">مقارنة التصاريح بالملاحظات</h3><img src="' + barCanvas.toDataURL('image/png') + '" style="max-width:100%; height:auto;"></div>';
+    var pieChartImg = ""; var pieCanvas = document.getElementById('classificationPieChart'); if (pieCanvas) pieChartImg = '<div style="text-align:center; margin-bottom:15px;"><h3 style="color:#1d4d3d;">توزيع تصنيف المقاولين</h3><img src="' + pieCanvas.toDataURL('image/png') + '" style="max-width:300px; height:auto;"></div>';
     var rows = "";
     data.forEach(function(item) { var color = item["التصنيف"].includes("A") ? "#24704d" : item["التصنيف"].includes("B") ? "#5d7066" : item["التصنيف"].includes("C") ? "#8a6d3b" : "#a33f3f"; rows += '<tr><td style="text-align:center;border:1px solid #999;padding:6px;">'+item["م"]+'</td><td style="border:1px solid #999;padding:6px;">'+item["اسم المقاول"]+'</td><td style="text-align:center;border:1px solid #999;padding:6px;">'+item["إجمالي التصاريح"]+'</td><td style="text-align:center;border:1px solid #999;padding:6px;">'+item["إجمالي الملاحظات"]+'</td><td style="text-align:center;border:1px solid #999;padding:6px;">'+item["نسبة الأخطاء (%)"]+'</td><td style="text-align:center;border:1px solid #999;padding:6px;color:'+color+';font-weight:bold;">'+item["التصنيف"]+'</td></tr>'; });
     var content = '<div dir="rtl" style="font-family:Arial,sans-serif;width:1000px;"><div style="text-align:center;border-bottom:3px solid #173f32;padding-bottom:8px;margin-bottom:15px;"><h2 style="color:#173f32;margin:0;">نظام مختبر جودة المشاريع</h2><h3 style="color:#333;margin:8px 0 4px;">تقرير تصنيف أداء المقاولين</h3></div><div style="display:flex;justify-content:space-around;flex-wrap:wrap;gap:10px;margin-bottom:20px;"><div style="flex:2;min-width:300px;">'+barChartImg+'</div><div style="flex:1;min-width:200px;">'+pieChartImg+'</div></div><table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#173f32;color:#fff;"><th style="padding:8px;border:1px solid #999;">م</th><th style="padding:8px;border:1px solid #999;">اسم المقاول</th><th style="padding:8px;border:1px solid #999;">التصاريح</th><th style="padding:8px;border:1px solid #999;">الملاحظات</th><th style="padding:8px;border:1px solid #999;">نسبة الأخطاء</th><th style="padding:8px;border:1px solid #999;">التصنيف</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
-    html2pdf(). set({ margin: 10, file name: 'تقرير_تصنيف_المقاولين.pdf', image: { type: 'jpeg', الجودة: 0.95 }, html2canvas: { scale: getPDFScale(), useCORS: true, windowWidth: 1200, logging: false }, jsPDF: { unit: 'mm', الصيغة: 'A4'، الاتجاه: 'أفقي' } }). from(content). حفظ();
+    html2pdf().set({ margin: 10, filename: 'تقرير_تصنيف_المقاولين.pdf', image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: getPDFScale(), useCORS: true, windowWidth: 1200, logging: false }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' } }).from(content).save();
 }
-</نص>
+</script>
 <!-- ====== كود إجبار الحفظ على السحابة ====== -->
-<نص>
-(الوظيفة () {
-    "استخدم صارم";
+<script>
+(function () {
+    "use strict";
 
     var SUPABASE_URL = "https://uuhldvdgyyxvtmjqqwex.supabase.co";
     var SUPABASE_KEY = "sb_publishable_HM4vP8LsEZJaZC9Cyug5fg_fhQ050qL";
     var REST_URL = SUPABASE_URL + "/rest/v1/";
-    رؤوس var = {
-        "أبيكي": SUPABASE_KEY،
-        "التفويض": "حامل" + SUPABASE_KEY،
-        "نوع المحتوى": "application/json"
+    var HEADERS = {
+        "apikey": SUPABASE_KEY,
+        "Authorization": "Bearer " + SUPABASE_KEY,
+        "Content-Type": "application/json"
     };
 
-    الدالة showToastFix(رسالة، النوع) {
-        النوع = النوع || "نجاح";
-        var toast = document. getElementById("appToast");
-        إذا (!toast) {
- toast = مستند. createElement("div");
- توست. id = "appToast";
- توست. أسلوب. cssText = "position:fixed; الأعلى: 15 بكسل; اليمين: 15 بكسل; اليسار: 15 بكسل؛ مؤشر Z:99999; اللون: #fff; الحشوة: 14 بكسل في 18 بكسل; نصف قطر الحدود: 10 بكسل؛ ظل الصندوق: 0 8px 24px rgba(0,0,0,.28); font-family:inherit; حجم الخط: 14 بكسل; أقصى عرض: 500 بكسل؛ الهامش: 0 تلقائي; محاذاة النص: الوسط; المساحات البيضاء: قبل الخط; الشفافية:0; transform:translateY(-15px); الانتقال: شفافية .25 ثانية سهل، تحويل .25 ثانية سهلة؛";
- وثيقة. الجسد. appendChild (توست);
+    function showToastFix(msg, type) {
+        type = type || "success";
+        var toast = document.getElementById("appToast");
+        if (!toast) {
+            toast = document.createElement("div");
+            toast.id = "appToast";
+            toast.style.cssText = "position:fixed;top:15px;right:15px;left:15px;z-index:99999;color:#fff;padding:14px 18px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.28);font-family:inherit;font-size:14px;max-width:500px;margin:0 auto;text-align:center;white-space:pre-line;opacity:0;transform:translateY(-15px);transition:opacity .25s ease, transform .25s ease;";
+            document.body.appendChild(toast);
         }
- توست. textContent = رسالة;
- توست. أسلوب. خلفية = النوع === "خطأ" ؟ "#b00020" : النوع === "تحذير" ؟ "#a86400" : "#245c49";
- توست. أسلوب. العتامة = "1"; توست. أسلوب. transform = "translateY(0)";
-        وقت التوقف الواضح (توست)._timer);
- توست. _timer = setTimeout(دالة () { toast.أسلوب. الشفافية = "0"; توست. أسلوب. transform = "translateY(-15px)"; }، 3500);
+        toast.textContent = msg;
+        toast.style.background = type === "error" ? "#b00020" : type === "warn" ? "#a86400" : "#245c49";
+        toast.style.opacity = "1"; toast.style.transform = "translateY(0)";
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(function () { toast.style.opacity = "0"; toast.style.transform = "translateY(-15px)"; }, 3500);
     }
 
-    دالة غير متزامنة insertToCloud(tableName, row) {
-        حاول {
-            var res = انتظار fetch(REST_URL + tableName, {
-                الطريقة: "POST"،
-                الرؤوس: كائن. assign({}, HEADERS, { "Prefer": "return=representation" }),
-                الجسم: JSON. stringify (صف)
+    async function insertToCloud(tableName, row) {
+        try {
+            var res = await fetch(REST_URL + tableName, {
+                method: "POST",
+                headers: Object.assign({}, HEADERS, { "Prefer": "return=representation" }),
+                body: JSON.stringify(row)
             });
-            إذا (!res.ok) { var t = waitit res.text(); وحدة التحكم.error(" ❌ خطأ:", res.status, t.substring(0, 200)); إرجاع فارغا; }
+            if (!res.ok) { var t = await res.text(); console.error("❌ خطأ:", res.status, t.substring(0, 200)); return null; }
             var data = await res.json();
             var result = Array.isArray(data) ? data[0] : data;
             console.log("✅ تم الحفظ على السحابة - id:", result && result.id);
@@ -700,64 +700,64 @@ function getPerformanceDataArray() {
 
             if (cloudOk) showToastFix("تم الحفظ على السحابة بنجاح ☁️✅", "success");
             else showToastFix("تم الحفظ محلياً ⚠️\nتحقق من الاتصال", "warn");
-        } catch (خطأ) { console.error(" ❌ خطأ:", خطأ); showToastFix("خطأ: " + (خطأ.رسالة || خطأ)، "خطأ"); }
-        وأخيرا { نافذة._savingClearance = خطأ; }
+        } catch (error) { console.error("❌ خطأ:", error); showToastFix("خطأ: " + (error.message || error), "error"); }
+        finally { window._savingClearance = false; }
     };
 
     /* ====== إصلاح حفظ الطوارئ ====== */
- نافذة. saveEmergency = دالة غير متزامنة () {
-        إذا (نافذة._savingEmergency) إرجاع;
- نافذة. _savingEmergency = صحيح;
-        حاول {
-            var permit = getValue("تصريح طوارئ");
-            var contractor = getValue("مقاول طارئ");
-            var owner = getValue("emergency ncyOwner");
+    window.saveEmergency = async function () {
+        if (window._savingEmergency) return;
+        window._savingEmergency = true;
+        try {
+            var permit = getValue("emergencyPermit");
+            var contractor = getValue("emergencyContractor");
+            var owner = getValue("emergencyOwner");
             var labReceive = getValue("labReceiveDate");
             var start = getValue("workStartDate");
             var end = getValue("workEndDate");
-            var location = getValue("emergency Location");
-            نقص var = [];
-            إذا كان (!التصريح) مفقودا. push("رقم التصريح");
-            إذا كان (!المقاول) مفقودا. push("اسم المقاول");
-            إذا كان (!المالك) مفقودا. الدفع ("الجهة المالكة"));
-            إذا (مفقود.الطول > 0) { alert("يرجى تعبئة:\n" + مفقود.انضمام("\n")); عودة; }
+            var location = getValue("emergencyLocation");
+            var missing = [];
+            if (!permit) missing.push("رقم التصريح");
+            if (!contractor) missing.push("اسم المقاول");
+            if (!owner) missing.push("الجهة المالكة");
+            if (missing.length > 0) { alert("يرجى تعبئة:\n" + missing.join("\n")); return; }
 
-            showToastFix("جارٍ الحفظ على السحابة... ⏳ ", "نجاح");
-            var data = { تصريح، مقاول، مالك، مختبر استقبال، بدء، نهاية، موقع، صور: [] };
+            showToastFix("جارٍ الحفظ على السحابة... ⏳", "success");
+            var data = { permit, contractor, owner, labReceive, start, end, location, images: [] };
             var oldId = null;
-            إذا (نوع التحرير الطوارئ !== "غير معرف" && editingEmergency >= 0) {
-                var old = (نوع حالات الطوارئ !== "غير معرفة" && طارئة[تحريرEmergency]) || {};
- oldId = قديم. id || فارغ;
-                إذا (قديم.الصور) البيانات. الصور = قديمة. صور. filter(دالة (img) { نوع الإرجاع img === "string" && img.indexOf("idb://") !== 0; });
- البيانات. id = oldId;
- الطوارئ[تحرير_الطوارئ] = بيانات;
- التحرير الطوارئ = -1;
-            } else { حالات الطوارئ.push(data); }
+            if (typeof editingEmergency !== "undefined" && editingEmergency >= 0) {
+                var old = (typeof emergencies !== "undefined" && emergencies[editingEmergency]) || {};
+                oldId = old.id || null;
+                if (old.images) data.images = old.images.filter(function (img) { return typeof img === "string" && img.indexOf("idb://") !== 0; });
+                data.id = oldId;
+                emergencies[editingEmergency] = data;
+                editingEmergency = -1;
+            } else { emergencies.push(data); }
 
-            جرب { localStorage.setItem("حالات الطوارئ"، JSON.stringify (حالات الطوارئ)); } catch (e) {}
-            إذا (نوع clearEmergency === "function") clearEmergency();
-            إذا (نوع العرضEmergencies === "الدالة") renderEmergencies();
-            إذا (typeofupdateDashboard === "function") updateDashboard();
+            try { localStorage.setItem("emergencies", JSON.stringify(emergencies)); } catch (e) {}
+            if (typeof clearEmergency === "function") clearEmergency();
+            if (typeof renderEmergencies === "function") renderEmergencies();
+            if (typeof updateDashboard === "function") updateDashboard();
 
-            var cloudRow = { تصريح، مقاول، مالك، lab_receive: labReceive، work_start: بدء، work_end: نهاية، الموقع، الصور: البيانات.صور. filter(دالة (img) { نوع الإرجاع img === "string" && img.indexOf("idb://") !== 0; }) };
+            var cloudRow = { permit, contractor, owner, lab_receive: labReceive, work_start: start, work_end: end, location, images: data.images.filter(function (img) { return typeof img === "string" && img.indexOf("idb://") !== 0; }) };
             var cloudOk = false;
-            إذا (oldId) {
-                var ok = انتظار updateToCloud("حالات الطوارئ"، oldId، cloudRow);
-                إذا (ok) cloudOk = true;
-                else { var ins = waitit insertToCloud("حالات الطوارئ"، cloudRow); إذا (INS & INS.ID) { DATA.id = ins.id; cloudOk = true; } }
-            } غير {
-                var ins = انتظار insertToCloud("حالات الطوارئ"، cloudRow);
-                إذا (INS & INS.ID) { DATA.id = ins.id; cloudOk = true; }
+            if (oldId) {
+                var ok = await updateToCloud("emergencies", oldId, cloudRow);
+                if (ok) cloudOk = true;
+                else { var ins = await insertToCloud("emergencies", cloudRow); if (ins && ins.id) { data.id = ins.id; cloudOk = true; } }
+            } else {
+                var ins = await insertToCloud("emergencies", cloudRow);
+                if (ins && ins.id) { data.id = ins.id; cloudOk = true; }
             }
-            جرب { localStorage.setItem("حالات الطوارئ"، JSON.stringify (حالات الطوارئ)); } catch (e) {}
-            إذا (نوع العرضEmergencies === "الدالة") renderEmergencies();
+            try { localStorage.setItem("emergencies", JSON.stringify(emergencies)); } catch (e) {}
+            if (typeof renderEmergencies === "function") renderEmergencies();
 
-            إذا (cloudOk) showToastFix("تم الحفظ على السحابة بنجاح ☁️✅", "success");
-            else showToastFix("تم الحفظ محلياً ⚠️ \nتحقق من الاتصال", "warning");
-        } catch (خطأ) { console.error(" ❌ خطأ:", خطأ); showToastFix("خطأ: " + (خطأ.رسالة || خطأ)، "خطأ"); }
-        وأخيرا { نافذة._savingEmergency = خطأ; }
+            if (cloudOk) showToastFix("تم الحفظ على السحابة بنجاح ☁️✅", "success");
+            else showToastFix("تم الحفظ محلياً ⚠️\nتحقق من الاتصال", "warn");
+        } catch (error) { console.error("❌ خطأ:", error); showToastFix("خطأ: " + (error.message || error), "error"); }
+        finally { window._savingEmergency = false; }
     };
 
-</نص>
-</الجسم>
-</HTML>
+</script>
+</body>
+</html>
