@@ -757,7 +757,91 @@ function exportPerformanceToPDF() {
         } catch (error) { console.error("❌ خطأ:", error); showToastFix("خطأ: " + (error.message || error), "error"); }
         finally { window._savingEmergency = false; }
     };
-
 </script>
+    
+    <!-- ====================================================== -->
+<!-- إصلاح المزامنة التلقائي - يضاف مرة واحدة قبل </body> -->
+<!-- ====================================================== -->
+<script>
+(function() {
+    "use strict";
+    
+    /* 1. إصلاح دالة syncFromCloud */
+    window.syncFromCloud = async function() {
+        var tasks = [
+            { table: "clearances", array: clearances, toRow: clearanceToRow, fromRow: rowToClearance, key: "clearances", render: renderClearances },
+            { table: "emergencies", array: emergencies, toRow: emergencyToRow, fromRow: rowToEmergency, key: "emergencies", render: renderEmergencies },
+            { table: "notes", array: notes, toRow: noteToRow, fromRow: rowToNote, key: "notes", render: renderNotes }
+        ];
+        for (var t = 0; t < tasks.length; t++) {
+            var task = tasks[t];
+            try {
+                var cloud = await dbFetchAll(task.table);
+                if (cloud === null) continue;
+                var cloudMap = {};
+                cloud.forEach(function(row) {
+                    var item = task.fromRow(row);
+                    if (item && item.id) cloudMap[item.id] = item;
+                });
+                var syncedArray = [];
+                var deletedCount = 0;
+                for (var i = 0; i < task.array.length; i++) {
+                    var item = task.array[i];
+                    if (item.id && cloudMap[item.id]) {
+                        syncedArray.push(cloudMap[item.id]);
+                        delete cloudMap[item.id];
+                    } else if (item.id && !cloudMap[item.id]) {
+                        deletedCount++;
+                    } else {
+                        try {
+                            var inserted = await dbInsert(task.table, task.toRow(item));
+                            if (inserted && inserted.id) { item.id = inserted.id; syncedArray.push(item); }
+                            else { syncedArray.push(item); }
+                        } catch(e) { syncedArray.push(item); }
+                    }
+                }
+                Object.values(cloudMap).forEach(function(item) { syncedArray.push(item); });
+                task.array.length = 0;
+                for (var k = 0; k < syncedArray.length; k++) task.array.push(syncedArray[k]);
+                if (deletedCount > 0) console.log("🗑️ حذف " + deletedCount + " سجل محذوف (" + task.table + ")");
+                await saveLocalData(task.key, task.array);
+                task.render();
+            } catch(e) { console.warn("خطأ:", e); }
+        }
+        if (typeof updateDashboard === 'function') updateDashboard();
+    };
+    
+    /* 2. دالة forceSyncFromCloud */
+    window.forceSyncFromCloud = async function() {
+        try {
+            clearances.length = 0; emergencies.length = 0; notes.length = 0;
+            localStorage.setItem("clearances", "[]");
+            localStorage.setItem("emergencies", "[]");
+            localStorage.setItem("notes", "[]");
+            await window.syncFromCloud();
+            renderClearances(); renderEmergencies(); renderNotes(); updateDashboard();
+            return true;
+        } catch(e) { console.error(e); return false; }
+    };
+    
+    /* 3. تنظيف مرة واحدة فقط */
+    var FIX_VERSION = "v570_sync_fix";
+    if (localStorage.getItem("_sync_fix_version") !== FIX_VERSION) {
+        console.log("🔧 تطبيق إصلاح مرة واحدة...");
+        localStorage.removeItem("clearances");
+        localStorage.removeItem("emergencies");
+        localStorage.removeItem("notes");
+        localStorage.setItem("_sync_fix_version", FIX_VERSION);
+        if (!sessionStorage.getItem("_reloading")) {
+            sessionStorage.setItem("_reloading", "1");
+            location.reload();
+            return;
+        }
+    }
+    sessionStorage.removeItem("_reloading");
+    console.log("✅ نظام المزامنة المصلح يعمل");
+})();
+</script>
+    
 </body>
 </html>
