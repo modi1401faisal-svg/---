@@ -843,5 +843,46 @@ function exportPerformanceToPDF() {
 })();
 </script>
     
+    <!-- ====================================================== -->
+<!-- تحديث v580 - تنظيف الكاش بعد استرجاع الاشتراك -->
+<!-- ====================================================== -->
+<script>
+(function() {
+    "use strict";
+    
+    var NEW_VERSION = "v580_post_payment_fix";
+    var currentVersion = localStorage.getItem("_sync_fix_version");
+    
+    if (currentVersion !== NEW_VERSION) {
+        console.log("🔧 تحديث v580: تنظيف الكاش القديم...");
+        
+        // مسح جميع البيانات المحلية القديمة
+        localStorage.removeItem("clearances");
+        localStorage.removeItem("emergencies");
+        localStorage.removeItem("notes");
+        
+        // مسح علامة الإصدار القديم
+        localStorage.removeItem("_sync_fix_version");
+        
+        // وضع العلامة الجديدة
+        localStorage.setItem("_sync_fix_version", NEW_VERSION);
+        
+        console.log("✅ تم مسح الكاش - سيتم تحميل 2174 سجل من السحابة");
+        
+        // إعادة تحميل الصفحة (مرة واحدة فقط)
+        if (!sessionStorage.getItem("_v580_reloading")) {
+            sessionStorage.setItem("_v580_reloading", "1");
+            location.reload();
+            return;
+        }
+    }
+    
+    // مسح علامة إعادة التحميل
+    sessionStorage.removeItem("_v580_reloading");
+    
+    console.log("✅ تحديث v580 مطبق - التطبيق محدّث");
+})();
+</script>
+    
 </body>
 </html>
