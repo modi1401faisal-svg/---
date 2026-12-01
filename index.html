@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -886,8 +885,7 @@ function exportPerformanceToPDF() {
     
 
 <!-- ====================================================== -->
-<!-- إصلاح dbFetchAll (يجلب كل الصفحات وليس 500 فقط) -->
-<!-- + تشغيل المزامنة تلقائياً -->
+<!-- محمل مباشر - يجلب كل البيانات بدون الاعتماد على دوال قديمة -->
 <!-- ====================================================== -->
 <script>
 (function() {
@@ -901,69 +899,148 @@ function exportPerformanceToPDF() {
         "Content-Type": "application/json"
     };
     
-    /* 1. إصلاح dbFetchAll - تجلب كل الصفحات */
-    window.dbFetchAll = async function(tableName) {
-        try {
-            var allData = [];
-            var offset = 0;
-            var limit = 500;
-            
-            while (true) {
+    /* دالة جلب عامة - تجلب كل الصفحات */
+    async function fetchAllRecords(tableName) {
+        var allData = [];
+        var offset = 0;
+        var limit = 500;
+        
+        while (true) {
+            try {
                 var url = SB_URL + "/rest/v1/" + tableName + "?select=*&order=id.asc&limit=" + limit + "&offset=" + offset;
                 var res = await fetch(url, { headers: SB_HEADERS });
-                if (!res.ok) return allData;
+                if (!res.ok) break;
                 
                 var pageData = await res.json();
                 if (!Array.isArray(pageData) || pageData.length === 0) break;
                 
                 allData = allData.concat(pageData);
+                console.log("📄 " + tableName + ": جلب " + pageData.length + " (المجموع: " + allData.length + ")");
+                
                 if (pageData.length < limit) break;
                 offset += limit;
+            } catch(e) {
+                console.warn("خطأ في جلب " + tableName + ":", e);
+                break;
+            }
+        }
+        
+        return allData;
+    }
+    
+    /* المحمل المباشر - يجلب كل البيانات ويحدث العرض */
+    async function directLoadAll() {
+        console.log("🔄 بدء التحميل المباشر...");
+        
+        try {
+            /* 1. جلب رخص الإخلاء */
+            var clrData = await fetchAllRecords("clearances");
+            if (clrData.length > 0 && typeof clearances !== "undefined") {
+                if (clrData.length > clearances.length) {
+                    clearances.length = 0;
+                    for (var i = 0; i < clrData.length; i++) {
+                        var row = clrData[i];
+                        clearances.push({
+                            id: row.id,
+                            permit: row.permit || "",
+                            contractor: row.contractor || "",
+                            owner: row.owner || "",
+                            location: row.location || "",
+                            images: Array.isArray(row.images) ? row.images : []
+                        });
+                    }
+                    try { localStorage.setItem("clearances", JSON.stringify(clearances)); } catch(e) {}
+                    console.log("✅ رخص الإخلاء: " + clearances.length + " سجل");
+                }
             }
             
-            console.log("✅ dbFetchAll (" + tableName + "): " + allData.length + " سجل");
-            return allData;
-        } catch (e) {
-            console.error("dbFetchAll خطأ:", e);
-            return [];
+            /* 2. جلب رخص الطوارئ */
+            var emgData = await fetchAllRecords("emergencies");
+            if (emgData.length > 0 && typeof emergencies !== "undefined") {
+                if (emgData.length > emergencies.length) {
+                    emergencies.length = 0;
+                    for (var j = 0; j < emgData.length; j++) {
+                        var erow = emgData[j];
+                        emergencies.push({
+                            id: erow.id,
+                            permit: erow.permit || "",
+                            contractor: erow.contractor || "",
+                            owner: erow.owner || "",
+                            labReceive: erow.lab_receive || "",
+                            start: erow.work_start || "",
+                            end: erow.work_end || "",
+                            location: erow.location || "",
+                            images: Array.isArray(erow.images) ? erow.images : []
+                        });
+                    }
+                    try { localStorage.setItem("emergencies", JSON.stringify(emergencies)); } catch(e) {}
+                    console.log("✅ رخص الطوارئ: " + emergencies.length + " سجل");
+                }
+            }
+            
+            /* 3. جلب الملاحظات */
+            var ntData = await fetchAllRecords("notes");
+            if (ntData.length > 0 && typeof notes !== "undefined") {
+                if (ntData.length > notes.length) {
+                    notes.length = 0;
+                    for (var k = 0; k < ntData.length; k++) {
+                        var nrow = ntData[k];
+                        notes.push({
+                            id: nrow.id,
+                            type: nrow.type || "مشاريع الأمانة",
+                            date: nrow.note_date || "",
+                            permit: nrow.permit || "",
+                            contractor: nrow.contractor || "",
+                            owner: nrow.owner || "",
+                            reason: nrow.reason || "",
+                            action: nrow.action || "",
+                            before: nrow.before_image || "",
+                            after: nrow.after_image || "",
+                            completed: !!nrow.completed
+                        });
+                    }
+                    try { localStorage.setItem("notes", JSON.stringify(notes)); } catch(e) {}
+                    console.log("✅ الملاحظات: " + notes.length + " سجل");
+                }
+            }
+            
+            /* 4. تحديث العرض */
+            if (typeof renderClearances === "function") renderClearances();
+            if (typeof renderEmergencies === "function") renderEmergencies();
+            if (typeof renderNotes === "function") renderNotes();
+            if (typeof updateDashboard === "function") updateDashboard();
+            
+            console.log("🎉 التحميل المباشر اكتمل: " + 
+                (typeof clearances !== "undefined" ? clearances.length : 0) + " إخلاء، " + 
+                (typeof emergencies !== "undefined" ? emergencies.length : 0) + " طوارئ، " + 
+                (typeof notes !== "undefined" ? notes.length : 0) + " ملاحظة");
+            
+        } catch(e) {
+            console.warn("خطأ في التحميل المباشر:", e);
         }
-    };
+    }
     
-    /* 2. تشغيل المزامنة تلقائياً بعد تحميل الصفحة */
-    var autoSyncTimer = setTimeout(function() {
-        if (typeof window.syncFromCloud === "function") {
-            console.log("🔄 تشغيل المزامنة التلقائية...");
-            window.syncFromCloud().then(function() {
-                console.log("✅ المزامنة اكتملت: " + 
-                    (typeof clearances !== "undefined" ? clearances.length : 0) + " إخلاء");
-            }).catch(function(e) {
-                console.warn("خطأ المزامنة:", e);
-            });
-        }
+    /* تشغيل التحميل المباشر بعد 3 ثواني */
+    setTimeout(function() {
+        directLoadAll();
     }, 3000);
     
-    /* 3. مزامنة دورية كل 60 ثانية */
+    /* إعادة التحميل كل 60 ثانية */
     setInterval(function() {
-        if (typeof window.syncFromCloud === "function") {
-            window.syncFromCloud().catch(function(e) {});
-        }
+        directLoadAll();
     }, 60000);
     
-    /* 4. مزامنة عند العودة للتطبيق */
+    /* إعادة التحميل عند العودة للتطبيق */
     document.addEventListener("visibilitychange", function() {
         if (document.visibilityState === "visible") {
-            if (typeof window.syncFromCloud === "function") {
-                window.syncFromCloud().then(function() {
-                    if (typeof renderClearances === "function") renderClearances();
-                    if (typeof renderEmergencies === "function") renderEmergencies();
-                    if (typeof renderNotes === "function") renderNotes();
-                    if (typeof updateDashboard === "function") updateDashboard();
-                }).catch(function(e) {});
-            }
+            directLoadAll();
         }
     });
     
-    console.log("✅ إصلاح dbFetchAll + المزامنة التلقائية مفعّل");
+    /* إتاحة الدالة للاستخدام اليدوي */
+    window.directLoadAll = directLoadAll;
+    
+    console.log("✅ المحمل المباشر جاهز - سيعمل تلقائياً بعد 3 ثواني");
 })();
 </script>
 
