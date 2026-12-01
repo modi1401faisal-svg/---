@@ -883,5 +883,59 @@ function exportPerformanceToPDF() {
 })();
 </script>
     
+
+<!-- ====================================================== -->
+<!-- تشغيل المزامنة تلقائياً بعد تحميل الصفحة -->
+<!-- يحمّل كل البيانات من السحابة بدون تدخل يدوي -->
+<!-- ====================================================== -->
+<script>
+window.addEventListener('load', function() {
+    setTimeout(function() {
+        if (typeof syncFromCloud === 'function') {
+            console.log("🔄 بدء المزامنة التلقائية...");
+            syncFromCloud().then(function() {
+                if (typeof renderClearances === 'function') renderClearances();
+                if (typeof renderEmergencies === 'function') renderEmergencies();
+                if (typeof renderNotes === 'function') renderNotes();
+                if (typeof updateDashboard === 'function') updateDashboard();
+                console.log("✅ تم تحميل البيانات: " + 
+                    (typeof clearances !== 'undefined' ? clearances.length : 0) + " رخصة إخلاء، " + 
+                    (typeof emergencies !== 'undefined' ? emergencies.length : 0) + " رخصة طوارئ، " + 
+                    (typeof notes !== 'undefined' ? notes.length : 0) + " ملاحظة");
+            }).catch(function(e) {
+                console.warn("⚠️ خطأ في المزامنة التلقائية:", e);
+            });
+        } else {
+            console.warn("⚠️ syncFromCloud غير معرفة");
+        }
+    }, 2000);
+});
+
+/* مزامنة دورية كل 30 ثانية */
+setInterval(function() {
+    if (typeof syncFromCloud === 'function') {
+        syncFromCloud().then(function() {
+            if (typeof updateDashboard === 'function') updateDashboard();
+        }).catch(function(e) {});
+    }
+}, 30000);
+
+/* مزامنة عند العودة للتطبيق */
+document.addEventListener('visibilitychange', function() {
+    if (document.visibilityState === 'visible') {
+        if (typeof syncFromCloud === 'function') {
+            syncFromCloud().then(function() {
+                if (typeof renderClearances === 'function') renderClearances();
+                if (typeof renderEmergencies === 'function') renderEmergencies();
+                if (typeof renderNotes === 'function') renderNotes();
+                if (typeof updateDashboard === 'function') updateDashboard();
+            }).catch(function(e) {});
+        }
+    }
+});
+
+console.log("✅ نظام المزامنة التلقائية مفعّل");
+</script>
+
 </body>
 </html>
