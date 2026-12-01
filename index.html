@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -760,7 +761,7 @@ function exportPerformanceToPDF() {
 </script>
     
     <!-- ====================================================== -->
-<!-- إصلاح المزامنة التلقائي - يضاف مرة واحدة قبل  -->
+<!-- إصلاح المزامنة التلقائي - يضاف مرة واحدة قبل </body> -->
 <!-- ====================================================== -->
 <script>
 (function() {
@@ -885,241 +886,84 @@ function exportPerformanceToPDF() {
     
 
 <!-- ====================================================== -->
-<!-- نظام مزامنة مكتفٍ ذاتياً - لا يعتمد على script.js القديم -->
-<!-- يجلب كل البيانات من Supabase مباشرة (مع pagination كامل) -->
+<!-- إصلاح dbFetchAll (يجلب كل الصفحات وليس 500 فقط) -->
+<!-- + تشغيل المزامنة تلقائياً -->
 <!-- ====================================================== -->
 <script>
 (function() {
     "use strict";
     
-    var SUPABASE_URL = "https://uuhldvdgyyxvtmjqqwex.supabase.co";
-    var SUPABASE_KEY = "sb_publishable_HM4vP8LsEZJaZC9Cyug5fg_fhQ050qL";
-    var REST_URL = SUPABASE_URL + "/rest/v1/";
-    var HEADERS = {
-        "apikey": SUPABASE_KEY,
-        "Authorization": "Bearer " + SUPABASE_KEY,
+    var SB_URL = "https://uuhldvdgyyxvtmjqqwex.supabase.co";
+    var SB_KEY = "sb_publishable_HM4vP8LsEZJaZC9Cyug5fg_fhQ050qL";
+    var SB_HEADERS = {
+        "apikey": SB_KEY,
+        "Authorization": "Bearer " + SB_KEY,
         "Content-Type": "application/json"
     };
     
-    /* ====== 1. دالة dbFetchAll المكتفية ذاتياً ====== */
+    /* 1. إصلاح dbFetchAll - تجلب كل الصفحات */
     window.dbFetchAll = async function(tableName) {
         try {
             var allData = [];
             var offset = 0;
             var limit = 500;
-            var pageCount = 0;
             
             while (true) {
-                pageCount++;
-                var url = REST_URL + tableName + "?select=*&order=id.asc&limit=" + limit + "&offset=" + offset;
-                console.log("📄 جلب " + tableName + " - صفحة " + pageCount);
-                
-                var res = await fetch(url, { headers: HEADERS });
-                if (!res.ok) {
-                    console.error("❌ خطأ قراءة " + tableName + ": HTTP " + res.status);
-                    return allData.length > 0 ? allData : null;
-                }
+                var url = SB_URL + "/rest/v1/" + tableName + "?select=*&order=id.asc&limit=" + limit + "&offset=" + offset;
+                var res = await fetch(url, { headers: SB_HEADERS });
+                if (!res.ok) return allData;
                 
                 var pageData = await res.json();
-                if (!Array.isArray(pageData) || pageData.length === 0) {
-                    console.log("✅ لا مزيد من البيانات في " + tableName);
-                    break;
-                }
+                if (!Array.isArray(pageData) || pageData.length === 0) break;
                 
                 allData = allData.concat(pageData);
-                console.log("✅ تم جلب " + pageData.length + " سجل (المجموع: " + allData.length + ")");
-                
                 if (pageData.length < limit) break;
                 offset += limit;
             }
             
+            console.log("✅ dbFetchAll (" + tableName + "): " + allData.length + " سجل");
             return allData;
         } catch (e) {
-            console.error("❌ dbFetchAll استثناء:", e);
-            return null;
+            console.error("dbFetchAll خطأ:", e);
+            return [];
         }
     };
     
-    /* ====== 2. دوال التحويل ====== */
-    function rowToClearance(row) {
-        return {
-            id: row.id,
-            permit: row.permit || "",
-            contractor: row.contractor || "",
-            owner: row.owner || "",
-            location: row.location || "",
-            images: Array.isArray(row.images) ? row.images : []
-        };
-    }
-    
-    function rowToEmergency(row) {
-        return {
-            id: row.id,
-            permit: row.permit || "",
-            contractor: row.contractor || "",
-            owner: row.owner || "",
-            labReceive: row.lab_receive || "",
-            start: row.work_start || "",
-            end: row.work_end || "",
-            location: row.location || "",
-            images: Array.isArray(row.images) ? row.images : []
-        };
-    }
-    
-    function rowToNote(row) {
-        return {
-            id: row.id,
-            type: row.type || "مشاريع الأمانة",
-            date: row.note_date || "",
-            permit: row.permit || "",
-            contractor: row.contractor || "",
-            owner: row.owner || "",
-            reason: row.reason || "",
-            action: row.action || "",
-            before: row.before_image || "",
-            after: row.after_image || "",
-            completed: !!row.completed
-        };
-    }
-    
-    /* ====== 3. دالة syncFromCloud المكتفية ذاتياً ====== */
-    window.syncFromCloud = async function() {
-        console.log("🔄 بدء المزامنة من السحابة...");
-        
-        var tasks = [
-            { table: "clearances", array: clearances, fromRow: rowToClearance, key: "clearances", render: function() { if (typeof renderClearances === 'function') renderClearances(); } },
-            { table: "emergencies", array: emergencies, fromRow: rowToEmergency, key: "emergencies", render: function() { if (typeof renderEmergencies === 'function') renderEmergencies(); } },
-            { table: "notes", array: notes, fromRow: rowToNote, key: "notes", render: function() { if (typeof renderNotes === 'function') renderNotes(); } }
-        ];
-        
-        for (var t = 0; t < tasks.length; t++) {
-            var task = tasks[t];
-            try {
-                var cloud = await dbFetchAll(task.table);
-                if (cloud === null) {
-                    console.warn("⚠️ تعذر جلب " + task.table);
-                    continue;
-                }
-                
-                console.log("📊 " + task.table + ": " + cloud.length + " سجل في السحابة");
-                
-                /* بناء خريطة بالسجلات السحابية */
-                var cloudMap = {};
-                cloud.forEach(function(row) {
-                    var item = task.fromRow(row);
-                    if (item && item.id) cloudMap[item.id] = item;
-                });
-                
-                /* المصفوفة الجديدة */
-                var syncedArray = [];
-                var deletedCount = 0;
-                
-                for (var i = 0; i < task.array.length; i++) {
-                    var item = task.array[i];
-                    if (item.id && cloudMap[item.id]) {
-                        syncedArray.push(cloudMap[item.id]);
-                        delete cloudMap[item.id];
-                    } else if (item.id && !cloudMap[item.id]) {
-                        deletedCount++;
-                    } else {
-                        syncedArray.push(item);
-                    }
-                }
-                
-                /* إضافة السجلات السحابية الجديدة */
-                Object.values(cloudMap).forEach(function(item) {
-                    syncedArray.push(item);
-                });
-                
-                /* استبدال المصفوفة */
-                task.array.length = 0;
-                for (var k = 0; k < syncedArray.length; k++) {
-                    task.array.push(syncedArray[k]);
-                }
-                
-                if (deletedCount > 0) {
-                    console.log("🗑️ حذف " + deletedCount + " سجل محذوف من السحابة (" + task.table + ")");
-                }
-                
-                /* حفظ محلياً */
-                try {
-                    localStorage.setItem(task.key, JSON.stringify(task.array));
-                } catch(e) {}
-                
-                /* عرض */
-                task.render();
-                
-                console.log("✅ " + task.table + ": " + task.array.length + " سجل");
-            } catch(e) {
-                console.warn("⚠️ خطأ في مزامنة " + task.table + ":", e);
-            }
-        }
-        
-        if (typeof updateDashboard === 'function') updateDashboard();
-        console.log("✅ تمت المزامنة: " + clearances.length + " إخلاء، " + emergencies.length + " طوارئ، " + notes.length + " ملاحظات");
-    };
-    
-    /* ====== 4. دالة forceSyncFromCloud ====== */
-    window.forceSyncFromCloud = async function() {
-        try {
-            clearances.length = 0;
-            emergencies.length = 0;
-            notes.length = 0;
-            localStorage.setItem("clearances", "[]");
-            localStorage.setItem("emergencies", "[]");
-            localStorage.setItem("notes", "[]");
-            await window.syncFromCloud();
-            return true;
-        } catch(e) {
-            console.error(e);
-            return false;
-        }
-    };
-    
-    /* ====== 5. تنظيف الكاش مرة واحدة (v580) ====== */
-    var FIX_VERSION = "v580_final_fix";
-    if (localStorage.getItem("_sync_fix_version") !== FIX_VERSION) {
-        console.log("🔧 تنظيف الكاش القديم (مرة واحدة)...");
-        localStorage.removeItem("clearances");
-        localStorage.removeItem("emergencies");
-        localStorage.removeItem("notes");
-        localStorage.setItem("_sync_fix_version", FIX_VERSION);
-        
-        if (!sessionStorage.getItem("_final_reloading")) {
-            sessionStorage.setItem("_final_reloading", "1");
-            location.reload();
-            return;
-        }
-    }
-    sessionStorage.removeItem("_final_reloading");
-    
-    /* ====== 6. تشغيل المزامنة تلقائياً ====== */
-    window.addEventListener('load', function() {
-        setTimeout(function() {
-            console.log("🔄 بدء المزامنة التلقائية...");
-            window.syncFromCloud().catch(function(e) {
-                console.warn("⚠️ خطأ:", e);
+    /* 2. تشغيل المزامنة تلقائياً بعد تحميل الصفحة */
+    var autoSyncTimer = setTimeout(function() {
+        if (typeof window.syncFromCloud === "function") {
+            console.log("🔄 تشغيل المزامنة التلقائية...");
+            window.syncFromCloud().then(function() {
+                console.log("✅ المزامنة اكتملت: " + 
+                    (typeof clearances !== "undefined" ? clearances.length : 0) + " إخلاء");
+            }).catch(function(e) {
+                console.warn("خطأ المزامنة:", e);
             });
-        }, 2000);
-    });
+        }
+    }, 3000);
     
-    /* ====== 7. مزامنة دورية كل 30 ثانية ====== */
+    /* 3. مزامنة دورية كل 60 ثانية */
     setInterval(function() {
-        if (typeof window.syncFromCloud === 'function') {
+        if (typeof window.syncFromCloud === "function") {
             window.syncFromCloud().catch(function(e) {});
         }
-    }, 30000);
+    }, 60000);
     
-    /* ====== 8. مزامنة عند العودة للتطبيق ====== */
-    document.addEventListener('visibilitychange', function() {
-        if (document.visibilityState === 'visible') {
-            if (typeof window.syncFromCloud === 'function') {
-                window.syncFromCloud().catch(function(e) {});
+    /* 4. مزامنة عند العودة للتطبيق */
+    document.addEventListener("visibilitychange", function() {
+        if (document.visibilityState === "visible") {
+            if (typeof window.syncFromCloud === "function") {
+                window.syncFromCloud().then(function() {
+                    if (typeof renderClearances === "function") renderClearances();
+                    if (typeof renderEmergencies === "function") renderEmergencies();
+                    if (typeof renderNotes === "function") renderNotes();
+                    if (typeof updateDashboard === "function") updateDashboard();
+                }).catch(function(e) {});
             }
         }
     });
     
-    console.log("✅ نظام المزامنة المكتفٍ ذاتياً مفعّل");
+    console.log("✅ إصلاح dbFetchAll + المزامنة التلقائية مفعّل");
 })();
 </script>
 
