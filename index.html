@@ -1043,6 +1043,127 @@ function exportPerformanceToPDF() {
     console.log("✅ المحمل المباشر جاهز - سيعمل تلقائياً بعد 3 ثواني");
 })();
 </script>
-
+<!-- ====================================================== -->
+<!-- محمل شامل - يحمّل كل الصفحات ويعطل المزامنة القديمة -->
+<!-- ====================================================== -->
+<script>
+(async function() {
+    "use strict";
+    
+    var SB_URL = "https://uuhldvdgyyxvtmjqqwex.supabase.co";
+    var SB_KEY = "sb_publishable_HM4vP8LsEZJaZC9Cyug5fg_fhQ050qL";
+    var H = {"apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY};
+    
+    /* 1. تعطيل syncFromCloud القديمة (التي تحذف السجلات الزائدة) */
+    window.syncFromCloud = async function() {
+        console.log("ℹ️ syncFromCloud القديمة معطّلة");
+        return;
+    };
+    
+    /* 2. دالة تجلب كل الصفحات */
+    async function fetchAll(table) {
+        var all = [], offset = 0;
+        while (true) {
+            try {
+                var res = await fetch(SB_URL + "/rest/v1/" + table + "?select=*&order=id.asc&limit=500&offset=" + offset, {headers: H});
+                if (!res.ok) { console.warn(table + " HTTP " + res.status); break; }
+                var data = await res.json();
+                if (!data || data.length === 0) break;
+                all = all.concat(data);
+                console.log("📄 " + table + ": " + all.length + " سجل");
+                if (data.length < 500) break;
+                offset += 500;
+            } catch(e) { console.warn(table + " error:", e); break; }
+        }
+        return all;
+    }
+    
+    /* 3. دالة تحميل كل البيانات */
+    async function loadAllData() {
+        console.log("🔄 بدء تحميل كل البيانات...");
+        
+        var clr = await fetchAll("clearances");
+        var emg = await fetchAll("emergencies");
+        var nt = await fetchAll("notes");
+        
+        console.log("📊 الإجمالي: " + clr.length + " إخلاء، " + emg.length + " طوارئ، " + nt.length + " ملاحظات");
+        
+        /* تحويل البيانات */
+        var clrData = clr.map(function(r) {
+            return {id:r.id, permit:r.permit||"", contractor:r.contractor||"", owner:r.owner||"", location:r.location||"", images:Array.isArray(r.images)?r.images:[]};
+        });
+        var emgData = emg.map(function(r) {
+            return {id:r.id, permit:r.permit||"", contractor:r.contractor||"", owner:r.owner||"", labReceive:r.lab_receive||"", start:r.work_start||"", end:r.work_end||"", location:r.location||"", images:Array.isArray(r.images)?r.images:[]};
+        });
+        var ntData = nt.map(function(r) {
+            return {id:r.id, type:r.type||"مشاريع الأمانة", date:r.note_date||"", permit:r.permit||"", contractor:r.contractor||"", owner:r.owner||"", reason:r.reason||"", action:r.action||"", before:r.before_image||"", after:r.after_image||"", completed:!!r.completed};
+        });
+        
+        /* حفظ في localStorage */
+        try {
+            localStorage.setItem("clearances", JSON.stringify(clrData));
+            localStorage.setItem("emergencies", JSON.stringify(emgData));
+            localStorage.setItem("notes", JSON.stringify(ntData));
+        } catch(e) { console.warn("localStorage error:", e); }
+        
+        /* تحديث المصفوفات مباشرة */
+        var updated = false;
+        try {
+            if (typeof clearances !== "undefined") {
+                clearances.length = 0;
+                for (var i = 0; i < clrData.length; i++) clearances.push(clrData[i]);
+                updated = true;
+            }
+            if (typeof emergencies !== "undefined") {
+                emergencies.length = 0;
+                for (var j = 0; j < emgData.length; j++) emergencies.push(emgData[j]);
+                updated = true;
+            }
+            if (typeof notes !== "undefined") {
+                notes.length = 0;
+                for (var k = 0; k < ntData.length; k++) notes.push(ntData[k]);
+                updated = true;
+            }
+        } catch(e) { console.warn("تعذر تحديث المصفوفات:", e); }
+        
+        /* تحديث العرض */
+        if (updated) {
+            try {
+                if (typeof renderClearances === "function") renderClearances();
+                if (typeof renderEmergencies === "function") renderEmergencies();
+                if (typeof renderNotes === "function") renderNotes();
+                if (typeof updateDashboard === "function") updateDashboard();
+                console.log("✅ تم تحديث العرض: " + clr.length + " إخلاء، " + emg.length + " طوارئ");
+            } catch(e) {
+                console.warn("تعذر العرض، إعادة تحميل الصفحة...", e);
+                location.reload();
+            }
+        } else {
+            /* لو لم نستطع تحديث المصفوفات، أعد تحميل الصفحة */
+            console.log("🔄 إعادة تحميل لقراءة localStorage...");
+            location.reload();
+        }
+    }
+    
+    /* 4. تشغيل بعد 2 ثانية */
+    setTimeout(loadAllData, 2000);
+    
+    /* 5. إعادة كل 60 ثانية */
+    setInterval(loadAllData, 60000);
+    
+    /* 6. عند العودة للتطبيق */
+    document.addEventListener("visibilitychange", function() {
+        if (document.visibilityState === "visible") {
+            setTimeout(loadAllData, 500);
+        }
+    });
+    
+    /* 7. إتاحة الدالة للاستخدام اليدوي */
+    window.loadAllData = loadAllData;
+    
+    console.log("✅ المحمل الشامل جاهز");
+})();
+</script>
+    
 </body>
 </html>
