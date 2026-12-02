@@ -883,32 +883,19 @@ function exportPerformanceToPDF() {
 })();
 </script>
     
-
 <!-- ====================================================== -->
-<!-- الإصلاح الشامل - يعطل المزامنة القديمة ويحمّل كل البيانات -->
+<!-- جلب كل البيانات من Supabase + عرض الرسوم البيانية -->
 <!-- ====================================================== -->
 <script>
-(function() {
+(async function() {
     "use strict";
     
     var SB_URL = "https://uuhldvdgyyxvtmjqqwex.supabase.co";
     var SB_KEY = "sb_publishable_HM4vP8LsEZJaZC9Cyug5fg_fhQ050qL";
     var H = {"apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY};
     
-    /* ====== 1. تعطيل syncFromCloud القديمة ====== */
-    window.syncFromCloud = async function() {
-        console.log("ℹ️ syncFromCloud معطّلة - استخدم loadAllData");
-        return true;
-    };
-    
-    /* ====== 2. تعطيل dbFetchAll القديمة ====== */
-    window.dbFetchAll = async function(tableName) {
-        console.warn("dbFetchAll معطّلة");
-        return [];
-    };
-    
-    /* ====== 3. دالة جلب كل الصفحات ====== */
-    async function fetchAllPages(table) {
+    /* دالة تجلب كل الصفحات من Supabase */
+    async function fetchAll(table) {
         var all = [], offset = 0;
         while (true) {
             try {
@@ -924,14 +911,15 @@ function exportPerformanceToPDF() {
         return all;
     }
     
-    /* ====== 4. دالة تحميل كل البيانات ====== */
-    async function loadAllData() {
-        console.log("🔄 تحميل كل البيانات...");
-        
+    /* دالة تحميل كل البيانات */
+    async function loadEverything() {
         try {
-            var clr = await fetchAllPages("clearances");
-            var emg = await fetchAllPages("emergencies");
+            /* جلب كل البيانات */
+            var clr = await fetchAll("clearances");
+            var emg = await fetchAll("emergencies");
             var nt = await fetchAll("notes");
+            
+            console.log("📊 جلبت: " + clr.length + " إخلاء، " + emg.length + " طوارئ، " + nt.length + " ملاحظات");
             
             /* تحويل البيانات */
             var clrData = clr.map(function(r) {
@@ -952,84 +940,72 @@ function exportPerformanceToPDF() {
             } catch(e) {}
             
             /* تحديث المصفوفات */
-            var updated = false;
             try {
                 if (typeof clearances !== "undefined") {
                     clearances.length = 0;
                     for (var i = 0; i < clrData.length; i++) clearances.push(clrData[i]);
-                    updated = true;
                 }
                 if (typeof emergencies !== "undefined") {
                     emergencies.length = 0;
                     for (var j = 0; j < emgData.length; j++) emergencies.push(emgData[j]);
-                    updated = true;
                 }
                 if (typeof notes !== "undefined") {
                     notes.length = 0;
                     for (var k = 0; k < ntData.length; k++) notes.push(ntData[k]);
-                    updated = true;
                 }
-            } catch(e) { console.warn("تحديث المصفوفات:", e); }
+            } catch(e) { console.warn(e); }
             
             /* تحديث العرض */
-            if (updated) {
-                try {
-                    if (typeof renderClearances === "function") renderClearances();
-                    if (typeof renderEmergencies === "function") renderEmergencies();
-                    if (typeof renderNotes === "function") renderNotes();
-                    if (typeof updateDashboard === "function") updateDashboard();
-                } catch(e) {}
-                
-                /* إعادة رسم الرسوم البيانية */
-                try {
-                    if (typeof renderAnalyticsPage === "function") {
-                        setTimeout(renderAnalyticsPage, 100);
-                    }
-                } catch(e) {}
-                
-                console.log("✅ تم: " + clr.length + " إخلاء، " + emg.length + " طوارئ، " + nt.length + " ملاحظات");
-            } else {
-                /* لو لم نستطع التحديث، أعد التحميل */
-                if (!sessionStorage.getItem("_reloading_data")) {
-                    sessionStorage.setItem("_reloading_data", "1");
-                    location.reload();
-                    return;
-                }
-            }
-            sessionStorage.removeItem("_reloading_data");
+            try {
+                if (typeof renderClearances === "function") renderClearances();
+                if (typeof renderEmergencies === "function") renderEmergencies();
+                if (typeof renderNotes === "function") renderNotes();
+                if (typeof updateDashboard === "function") updateDashboard();
+            } catch(e) {}
             
+            /* إعادة رسم الرسوم البيانية */
+            try {
+                if (typeof renderAnalyticsPage === "function") {
+                    setTimeout(renderAnalyticsPage, 200);
+                }
+            } catch(e) {}
+            
+            /* إعادة رسم تصنيف المقاولين */
+            try {
+                if (typeof getPerformanceDataArray === "function") {
+                    var data = getPerformanceDataArray();
+                    var tbody = document.getElementById("performanceTableBody");
+                    if (tbody && data.length > 0) {
+                        var rows = "";
+                        data.forEach(function(item) {
+                            var color = item["التصنيف"].includes("A") ? "#24704d" : item["التصنيف"].includes("B") ? "#5d7066" : item["التصنيف"].includes("C") ? "#8a6d3b" : "#a33f3f";
+                            rows += '<tr><td style="text-align:center;border:1px solid #999;padding:6px;">'+item["م"]+'</td><td style="border:1px solid #999;padding:6px;">'+item["اسم المقاول"]+'</td><td style="text-align:center;border:1px solid #999;padding:6px;">'+item["إجمالي التصاريح"]+'</td><td style="text-align:center;border:1px solid #999;padding:6px;">'+item["إجمالي الملاحظات"]+'</td><td style="text-align:center;border:1px solid #999;padding:6px;">'+item["نسبة الأخطاء (%)"]+'</td><td style="text-align:center;border:1px solid #999;padding:6px;color:'+color+';font-weight:bold;">'+item["التصنيف"]+'</td></tr>';
+                        });
+                        tbody.innerHTML = rows;
+                    }
+                }
+            } catch(e) {}
+            
+            console.log("✅ تم تحديث كل شيء");
         } catch(e) {
-            console.warn("خطأ في loadAllData:", e);
+            console.warn("خطأ:", e);
         }
     }
     
-    /* ====== 5. مسح كل الـ intervals القديمة ====== */
-    /* هذا يوقف المزامنة القديمة التي تحذف السجلات */
-    var maxId = setInterval(function(){}, 0);
-    clearInterval(maxId);
-    for (var cid = 1; cid <= maxId; cid++) {
-        try { clearInterval(cid); } catch(e) {}
-    }
-    console.log("🛑 تم إيقاف " + maxId + " مؤقت قديم");
+    /* تشغيل بعد 2 ثانية */
+    setTimeout(loadEverything, 2000);
     
-    /* ====== 6. تشغيل المحمل ====== */
-    /* أول تحميل بعد 2 ثانية */
-    setTimeout(loadAllData, 2000);
-    
-    /* تحديث كل 10 ثوان (سريع لمنع الكود القديم من الحذف) */
-    setInterval(loadAllData, 10000);
+    /* تشغيل كل 15 ثانية */
+    setInterval(loadEverything, 15000);
     
     /* عند العودة للتطبيق */
     document.addEventListener("visibilitychange", function() {
         if (document.visibilityState === "visible") {
-            setTimeout(loadAllData, 500);
+            setTimeout(loadEverything, 500);
         }
     });
     
-    /* إتاحة الدالة */
-    window.loadAllData = loadAllData;
-    
-    console.log("✅ الإصلاح الشامل مفعّل - كل " + maxId + " مؤقت قديم متوقف");
+    console.log("✅ نظام تحميل البيانات جاهز");
 })();
 </script>
 
