@@ -885,7 +885,7 @@ function exportPerformanceToPDF() {
     
 
 <!-- ====================================================== -->
-<!-- محمل مباشر - يجلب كل البيانات بدون الاعتماد على دوال قديمة -->
+<!-- الإصلاح الشامل - يعطل المزامنة القديمة ويحمّل كل البيانات -->
 <!-- ====================================================== -->
 <script>
 (function() {
@@ -893,277 +893,145 @@ function exportPerformanceToPDF() {
     
     var SB_URL = "https://uuhldvdgyyxvtmjqqwex.supabase.co";
     var SB_KEY = "sb_publishable_HM4vP8LsEZJaZC9Cyug5fg_fhQ050qL";
-    var SB_HEADERS = {
-        "apikey": SB_KEY,
-        "Authorization": "Bearer " + SB_KEY,
-        "Content-Type": "application/json"
-    };
-    
-    /* دالة جلب عامة - تجلب كل الصفحات */
-    async function fetchAllRecords(tableName) {
-        var allData = [];
-        var offset = 0;
-        var limit = 500;
-        
-        while (true) {
-            try {
-                var url = SB_URL + "/rest/v1/" + tableName + "?select=*&order=id.asc&limit=" + limit + "&offset=" + offset;
-                var res = await fetch(url, { headers: SB_HEADERS });
-                if (!res.ok) break;
-                
-                var pageData = await res.json();
-                if (!Array.isArray(pageData) || pageData.length === 0) break;
-                
-                allData = allData.concat(pageData);
-                console.log("📄 " + tableName + ": جلب " + pageData.length + " (المجموع: " + allData.length + ")");
-                
-                if (pageData.length < limit) break;
-                offset += limit;
-            } catch(e) {
-                console.warn("خطأ في جلب " + tableName + ":", e);
-                break;
-            }
-        }
-        
-        return allData;
-    }
-    
-    /* المحمل المباشر - يجلب كل البيانات ويحدث العرض */
-    async function directLoadAll() {
-        console.log("🔄 بدء التحميل المباشر...");
-        
-        try {
-            /* 1. جلب رخص الإخلاء */
-            var clrData = await fetchAllRecords("clearances");
-            if (clrData.length > 0 && typeof clearances !== "undefined") {
-                if (clrData.length > clearances.length) {
-                    clearances.length = 0;
-                    for (var i = 0; i < clrData.length; i++) {
-                        var row = clrData[i];
-                        clearances.push({
-                            id: row.id,
-                            permit: row.permit || "",
-                            contractor: row.contractor || "",
-                            owner: row.owner || "",
-                            location: row.location || "",
-                            images: Array.isArray(row.images) ? row.images : []
-                        });
-                    }
-                    try { localStorage.setItem("clearances", JSON.stringify(clearances)); } catch(e) {}
-                    console.log("✅ رخص الإخلاء: " + clearances.length + " سجل");
-                }
-            }
-            
-            /* 2. جلب رخص الطوارئ */
-            var emgData = await fetchAllRecords("emergencies");
-            if (emgData.length > 0 && typeof emergencies !== "undefined") {
-                if (emgData.length > emergencies.length) {
-                    emergencies.length = 0;
-                    for (var j = 0; j < emgData.length; j++) {
-                        var erow = emgData[j];
-                        emergencies.push({
-                            id: erow.id,
-                            permit: erow.permit || "",
-                            contractor: erow.contractor || "",
-                            owner: erow.owner || "",
-                            labReceive: erow.lab_receive || "",
-                            start: erow.work_start || "",
-                            end: erow.work_end || "",
-                            location: erow.location || "",
-                            images: Array.isArray(erow.images) ? erow.images : []
-                        });
-                    }
-                    try { localStorage.setItem("emergencies", JSON.stringify(emergencies)); } catch(e) {}
-                    console.log("✅ رخص الطوارئ: " + emergencies.length + " سجل");
-                }
-            }
-            
-            /* 3. جلب الملاحظات */
-            var ntData = await fetchAllRecords("notes");
-            if (ntData.length > 0 && typeof notes !== "undefined") {
-                if (ntData.length > notes.length) {
-                    notes.length = 0;
-                    for (var k = 0; k < ntData.length; k++) {
-                        var nrow = ntData[k];
-                        notes.push({
-                            id: nrow.id,
-                            type: nrow.type || "مشاريع الأمانة",
-                            date: nrow.note_date || "",
-                            permit: nrow.permit || "",
-                            contractor: nrow.contractor || "",
-                            owner: nrow.owner || "",
-                            reason: nrow.reason || "",
-                            action: nrow.action || "",
-                            before: nrow.before_image || "",
-                            after: nrow.after_image || "",
-                            completed: !!nrow.completed
-                        });
-                    }
-                    try { localStorage.setItem("notes", JSON.stringify(notes)); } catch(e) {}
-                    console.log("✅ الملاحظات: " + notes.length + " سجل");
-                }
-            }
-            
-            /* 4. تحديث العرض */
-            if (typeof renderClearances === "function") renderClearances();
-            if (typeof renderEmergencies === "function") renderEmergencies();
-            if (typeof renderNotes === "function") renderNotes();
-            if (typeof updateDashboard === "function") updateDashboard();
-            
-            console.log("🎉 التحميل المباشر اكتمل: " + 
-                (typeof clearances !== "undefined" ? clearances.length : 0) + " إخلاء، " + 
-                (typeof emergencies !== "undefined" ? emergencies.length : 0) + " طوارئ، " + 
-                (typeof notes !== "undefined" ? notes.length : 0) + " ملاحظة");
-            
-        } catch(e) {
-            console.warn("خطأ في التحميل المباشر:", e);
-        }
-    }
-    
-    /* تشغيل التحميل المباشر بعد 3 ثواني */
-    setTimeout(function() {
-        directLoadAll();
-    }, 3000);
-    
-    /* إعادة التحميل كل 60 ثانية */
-    setInterval(function() {
-        directLoadAll();
-    }, 60000);
-    
-    /* إعادة التحميل عند العودة للتطبيق */
-    document.addEventListener("visibilitychange", function() {
-        if (document.visibilityState === "visible") {
-            directLoadAll();
-        }
-    });
-    
-    /* إتاحة الدالة للاستخدام اليدوي */
-    window.directLoadAll = directLoadAll;
-    
-    console.log("✅ المحمل المباشر جاهز - سيعمل تلقائياً بعد 3 ثواني");
-})();
-</script>
-<!-- ====================================================== -->
-<!-- محمل شامل - يحمّل كل الصفحات ويعطل المزامنة القديمة -->
-<!-- ====================================================== -->
-<script>
-(async function() {
-    "use strict";
-    
-    var SB_URL = "https://uuhldvdgyyxvtmjqqwex.supabase.co";
-    var SB_KEY = "sb_publishable_HM4vP8LsEZJaZC9Cyug5fg_fhQ050qL";
     var H = {"apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY};
     
-    /* 1. تعطيل syncFromCloud القديمة (التي تحذف السجلات الزائدة) */
+    /* ====== 1. تعطيل syncFromCloud القديمة ====== */
     window.syncFromCloud = async function() {
-        console.log("ℹ️ syncFromCloud القديمة معطّلة");
-        return;
+        console.log("ℹ️ syncFromCloud معطّلة - استخدم loadAllData");
+        return true;
     };
     
-    /* 2. دالة تجلب كل الصفحات */
-    async function fetchAll(table) {
+    /* ====== 2. تعطيل dbFetchAll القديمة ====== */
+    window.dbFetchAll = async function(tableName) {
+        console.warn("dbFetchAll معطّلة");
+        return [];
+    };
+    
+    /* ====== 3. دالة جلب كل الصفحات ====== */
+    async function fetchAllPages(table) {
         var all = [], offset = 0;
         while (true) {
             try {
                 var res = await fetch(SB_URL + "/rest/v1/" + table + "?select=*&order=id.asc&limit=500&offset=" + offset, {headers: H});
-                if (!res.ok) { console.warn(table + " HTTP " + res.status); break; }
+                if (!res.ok) break;
                 var data = await res.json();
                 if (!data || data.length === 0) break;
                 all = all.concat(data);
-                console.log("📄 " + table + ": " + all.length + " سجل");
                 if (data.length < 500) break;
                 offset += 500;
-            } catch(e) { console.warn(table + " error:", e); break; }
+            } catch(e) { break; }
         }
         return all;
     }
     
-    /* 3. دالة تحميل كل البيانات */
+    /* ====== 4. دالة تحميل كل البيانات ====== */
     async function loadAllData() {
-        console.log("🔄 بدء تحميل كل البيانات...");
+        console.log("🔄 تحميل كل البيانات...");
         
-        var clr = await fetchAll("clearances");
-        var emg = await fetchAll("emergencies");
-        var nt = await fetchAll("notes");
-        
-        console.log("📊 الإجمالي: " + clr.length + " إخلاء، " + emg.length + " طوارئ، " + nt.length + " ملاحظات");
-        
-        /* تحويل البيانات */
-        var clrData = clr.map(function(r) {
-            return {id:r.id, permit:r.permit||"", contractor:r.contractor||"", owner:r.owner||"", location:r.location||"", images:Array.isArray(r.images)?r.images:[]};
-        });
-        var emgData = emg.map(function(r) {
-            return {id:r.id, permit:r.permit||"", contractor:r.contractor||"", owner:r.owner||"", labReceive:r.lab_receive||"", start:r.work_start||"", end:r.work_end||"", location:r.location||"", images:Array.isArray(r.images)?r.images:[]};
-        });
-        var ntData = nt.map(function(r) {
-            return {id:r.id, type:r.type||"مشاريع الأمانة", date:r.note_date||"", permit:r.permit||"", contractor:r.contractor||"", owner:r.owner||"", reason:r.reason||"", action:r.action||"", before:r.before_image||"", after:r.after_image||"", completed:!!r.completed};
-        });
-        
-        /* حفظ في localStorage */
         try {
-            localStorage.setItem("clearances", JSON.stringify(clrData));
-            localStorage.setItem("emergencies", JSON.stringify(emgData));
-            localStorage.setItem("notes", JSON.stringify(ntData));
-        } catch(e) { console.warn("localStorage error:", e); }
-        
-        /* تحديث المصفوفات مباشرة */
-        var updated = false;
-        try {
-            if (typeof clearances !== "undefined") {
-                clearances.length = 0;
-                for (var i = 0; i < clrData.length; i++) clearances.push(clrData[i]);
-                updated = true;
-            }
-            if (typeof emergencies !== "undefined") {
-                emergencies.length = 0;
-                for (var j = 0; j < emgData.length; j++) emergencies.push(emgData[j]);
-                updated = true;
-            }
-            if (typeof notes !== "undefined") {
-                notes.length = 0;
-                for (var k = 0; k < ntData.length; k++) notes.push(ntData[k]);
-                updated = true;
-            }
-        } catch(e) { console.warn("تعذر تحديث المصفوفات:", e); }
-        
-        /* تحديث العرض */
-        if (updated) {
+            var clr = await fetchAllPages("clearances");
+            var emg = await fetchAllPages("emergencies");
+            var nt = await fetchAll("notes");
+            
+            /* تحويل البيانات */
+            var clrData = clr.map(function(r) {
+                return {id:r.id, permit:r.permit||"", contractor:r.contractor||"", owner:r.owner||"", location:r.location||"", images:Array.isArray(r.images)?r.images:[]};
+            });
+            var emgData = emg.map(function(r) {
+                return {id:r.id, permit:r.permit||"", contractor:r.contractor||"", owner:r.owner||"", labReceive:r.lab_receive||"", start:r.work_start||"", end:r.work_end||"", location:r.location||"", images:Array.isArray(r.images)?r.images:[]};
+            });
+            var ntData = nt.map(function(r) {
+                return {id:r.id, type:r.type||"مشاريع الأمانة", date:r.note_date||"", permit:r.permit||"", contractor:r.contractor||"", owner:r.owner||"", reason:r.reason||"", action:r.action||"", before:r.before_image||"", after:r.after_image||"", completed:!!r.completed};
+            });
+            
+            /* حفظ في localStorage */
             try {
-                if (typeof renderClearances === "function") renderClearances();
-                if (typeof renderEmergencies === "function") renderEmergencies();
-                if (typeof renderNotes === "function") renderNotes();
-                if (typeof updateDashboard === "function") updateDashboard();
-                console.log("✅ تم تحديث العرض: " + clr.length + " إخلاء، " + emg.length + " طوارئ");
-            } catch(e) {
-                console.warn("تعذر العرض، إعادة تحميل الصفحة...", e);
-                location.reload();
+                localStorage.setItem("clearances", JSON.stringify(clrData));
+                localStorage.setItem("emergencies", JSON.stringify(emgData));
+                localStorage.setItem("notes", JSON.stringify(ntData));
+            } catch(e) {}
+            
+            /* تحديث المصفوفات */
+            var updated = false;
+            try {
+                if (typeof clearances !== "undefined") {
+                    clearances.length = 0;
+                    for (var i = 0; i < clrData.length; i++) clearances.push(clrData[i]);
+                    updated = true;
+                }
+                if (typeof emergencies !== "undefined") {
+                    emergencies.length = 0;
+                    for (var j = 0; j < emgData.length; j++) emergencies.push(emgData[j]);
+                    updated = true;
+                }
+                if (typeof notes !== "undefined") {
+                    notes.length = 0;
+                    for (var k = 0; k < ntData.length; k++) notes.push(ntData[k]);
+                    updated = true;
+                }
+            } catch(e) { console.warn("تحديث المصفوفات:", e); }
+            
+            /* تحديث العرض */
+            if (updated) {
+                try {
+                    if (typeof renderClearances === "function") renderClearances();
+                    if (typeof renderEmergencies === "function") renderEmergencies();
+                    if (typeof renderNotes === "function") renderNotes();
+                    if (typeof updateDashboard === "function") updateDashboard();
+                } catch(e) {}
+                
+                /* إعادة رسم الرسوم البيانية */
+                try {
+                    if (typeof renderAnalyticsPage === "function") {
+                        setTimeout(renderAnalyticsPage, 100);
+                    }
+                } catch(e) {}
+                
+                console.log("✅ تم: " + clr.length + " إخلاء، " + emg.length + " طوارئ، " + nt.length + " ملاحظات");
+            } else {
+                /* لو لم نستطع التحديث، أعد التحميل */
+                if (!sessionStorage.getItem("_reloading_data")) {
+                    sessionStorage.setItem("_reloading_data", "1");
+                    location.reload();
+                    return;
+                }
             }
-        } else {
-            /* لو لم نستطع تحديث المصفوفات، أعد تحميل الصفحة */
-            console.log("🔄 إعادة تحميل لقراءة localStorage...");
-            location.reload();
+            sessionStorage.removeItem("_reloading_data");
+            
+        } catch(e) {
+            console.warn("خطأ في loadAllData:", e);
         }
     }
     
-    /* 4. تشغيل بعد 2 ثانية */
+    /* ====== 5. مسح كل الـ intervals القديمة ====== */
+    /* هذا يوقف المزامنة القديمة التي تحذف السجلات */
+    var maxId = setInterval(function(){}, 0);
+    clearInterval(maxId);
+    for (var cid = 1; cid <= maxId; cid++) {
+        try { clearInterval(cid); } catch(e) {}
+    }
+    console.log("🛑 تم إيقاف " + maxId + " مؤقت قديم");
+    
+    /* ====== 6. تشغيل المحمل ====== */
+    /* أول تحميل بعد 2 ثانية */
     setTimeout(loadAllData, 2000);
     
-    /* 5. إعادة كل 60 ثانية */
-    setInterval(loadAllData, 60000);
+    /* تحديث كل 10 ثوان (سريع لمنع الكود القديم من الحذف) */
+    setInterval(loadAllData, 10000);
     
-    /* 6. عند العودة للتطبيق */
+    /* عند العودة للتطبيق */
     document.addEventListener("visibilitychange", function() {
         if (document.visibilityState === "visible") {
             setTimeout(loadAllData, 500);
         }
     });
     
-    /* 7. إتاحة الدالة للاستخدام اليدوي */
+    /* إتاحة الدالة */
     window.loadAllData = loadAllData;
     
-    console.log("✅ المحمل الشامل جاهز");
+    console.log("✅ الإصلاح الشامل مفعّل - كل " + maxId + " مؤقت قديم متوقف");
 })();
 </script>
-    
+
 </body>
 </html>
