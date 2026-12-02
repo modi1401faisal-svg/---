@@ -877,6 +877,167 @@ function exportPerformanceToPDF() {
     console.log("✅ المحمل جاهز");
 })();
 </script>
-
+<!-- ====================================================== -->
+<!-- جلب وعرض كل الرخص مباشرة في الجداول -->
+<!-- ====================================================== -->
+<script>
+(async function() {
+    "use strict";
+    
+    var SB_URL = "https://uuhldvdgyyxvtmjqqwex.supabase.co";
+    var SB_KEY = "sb_publishable_HM4vP8LsEZJaZC9Cyug5fg_fhQ050qL";
+    var H = {"apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY};
+    
+    /* منع إعادة الرفع (يثبت البيانات) */
+    window.dbInsert = async function() { return null; };
+    
+    /* جلب كل الصفحات */
+    async function fetchAll(table) {
+        var all = [], offset = 0;
+        while (true) {
+            try {
+                var res = await fetch(SB_URL + "/rest/v1/" + table + "?select=*&order=id.asc&limit=500&offset=" + offset, {headers: H});
+                if (!res.ok) break;
+                var data = await res.json();
+                if (!data || data.length === 0) break;
+                all = all.concat(data);
+                if (data.length < 500) break;
+                offset += 500;
+            } catch(e) { break; }
+        }
+        return all;
+    }
+    
+    /* الدالة الرئيسية */
+    async function loadAndDisplay() {
+        try {
+            var clr = await fetchAll("clearances");
+            var emg = await fetchAll("emergencies");
+            var nt = await fetchAll("notes");
+            
+            console.log("📊 " + clr.length + " إخلاء، " + emg.length + " طوارئ، " + nt.length + " ملاحظات");
+            
+            /* تحويل البيانات */
+            var clrData = clr.map(function(r){return{id:r.id,permit:r.permit||"",contractor:r.contractor||"",owner:r.owner||"",location:r.location||"",images:Array.isArray(r.images)?r.images:[]};});
+            var emgData = emg.map(function(r){return{id:r.id,permit:r.permit||"",contractor:r.contractor||"",owner:r.owner||"",labReceive:r.lab_receive||"",start:r.work_start||"",end:r.work_end||"",location:r.location||"",images:Array.isArray(r.images)?r.images:[]};});
+            var ntData = nt.map(function(r){return{id:r.id,type:r.type||"مشاريع الأمانة",date:r.note_date||"",permit:r.permit||"",contractor:r.contractor||"",owner:r.owner||"",reason:r.reason||"",action:r.action||"",before:r.before_image||"",after:r.after_image||"",completed:!!r.completed};});
+            
+            /* حفظ في localStorage */
+            try {
+                localStorage.setItem("clearances", JSON.stringify(clrData));
+                localStorage.setItem("emergencies", JSON.stringify(emgData));
+                localStorage.setItem("notes", JSON.stringify(ntData));
+            } catch(e) {}
+            
+            /* تحديث المصفوفات */
+            try {
+                if (typeof clearances !== "undefined") { clearances.length = 0; for(var i=0;i<clrData.length;i++) clearances.push(clrData[i]); }
+                if (typeof emergencies !== "undefined") { emergencies.length = 0; for(var j=0;j<emgData.length;j++) emergencies.push(emgData[j]); }
+                if (typeof notes !== "undefined") { notes.length = 0; for(var k=0;k<ntData.length;k++) notes.push(ntData[k]); }
+            } catch(e) {}
+            
+            /* عرض مباشر في جداول (بدون الاعتماد على renderClearances) */
+            var clrTbody = document.getElementById("clearanceTable");
+            if (clrTbody) {
+                var clrHtml = "";
+                clrData.forEach(function(item, idx) {
+                    clrHtml += '<tr><td>' + (item.permit || "") + '</td><td>' + (item.contractor || "") + '</td><td>' + (item.owner || "") + '</td><td>' + (item.location || "") + '</td><td><span style="font-size:11px;color:#999;">' + (item.images && item.images.length > 0 ? item.images.length + " صورة" : "لا توجد") + '</span></td><td><button class="edit" onclick="editClearance(' + idx + ')">تعديل</button> <button class="delete">حذف</button></td></tr>';
+                });
+                clrTbody.innerHTML = clrHtml || '<tr><td colspan="6">لا توجد رخص</td></tr>';
+            }
+            
+            var emgTbody = document.getElementById("emergencyTable");
+            if (emgTbody) {
+                var emgHtml = "";
+                emgData.forEach(function(item, idx) {
+                    emgHtml += '<tr><td>' + (item.permit || "") + '</td><td>' + (item.contractor || "") + '</td><td>' + (item.owner || "") + '</td><td>' + (item.labReceive || "") + '</td><td>' + (item.start || "") + '</td><td>' + (item.end || "") + '</td><td>' + (item.location || "") + '</td><td><span style="font-size:11px;color:#999;">' + (item.images && item.images.length > 0 ? item.images.length + " صورة" : "لا توجد") + '</span></td><td><button class="edit">تعديل</button> <button class="delete">حذف</button></td></tr>';
+                });
+                emgTbody.innerHTML = emgHtml || '<tr><td colspan="9">لا توجد رخص طوارئ</td></tr>';
+            }
+            
+            var ntTbody = document.getElementById("notesTable");
+            if (ntTbody) {
+                var ntHtml = "";
+                var categories = ["مشاريع الأمانة", "المياه الوطنية", "الكهرباء", "الاتصالات", "مشاريع خاصة"];
+                categories.forEach(function(cat) {
+                    var catNotes = ntData.filter(function(n) { return (n.type || "مشاريع الأمانة") === cat; });
+                    if (catNotes.length === 0) return;
+                    ntHtml += '<tr class="note-category-row"><td colspan="10" style="font-weight:bold;text-align:right;padding:12px;background:#eaf3ee;color:#1d4d3d;border-bottom:2px solid #1d4d3d;font-size:15px;">📁 ' + cat + '</td></tr>';
+                    catNotes.forEach(function(item, idx) {
+                        var status = item.completed ? '<span class="status-done">✅ تم التعديل</span>' : '<span class="status-follow">قيد المتابعة</span>';
+                        ntHtml += '<tr><td>' + (item.date || "") + '</td><td>' + (item.type || "") + '</td><td>' + (item.permit || "") + '</td><td>' + (item.contractor || "") + '</td><td>' + (item.owner || "") + '</td><td>' + (item.reason || "").substring(0, 50) + '</td><td>' + (item.action || "").substring(0, 50) + '</td><td>' + status + '</td><td>لا توجد</td><td><button class="edit">تعديل</button> <button class="delete">حذف</button></td></tr>';
+                    });
+                });
+                ntTbody.innerHTML = ntHtml || '<tr><td colspan="10">لا توجد ملاحظات</td></tr>';
+            }
+            
+            /* تحديث لوحة القيادة */
+            var cc = document.getElementById("clearanceCount");
+            var ec = document.getElementById("emergencyCount");
+            if (cc) cc.textContent = clrData.length;
+            if (ec) ec.textContent = emgData.length;
+            if (typeof updateDashboard === "function") updateDashboard();
+            
+            /* رسم رسوم تصنيف المقاولين */
+            try {
+                if (typeof Chart !== "undefined") {
+                    var stats = {};
+                    clrData.concat(emgData).forEach(function(p) {
+                        var n = (p.contractor || "غير معروف").trim();
+                        if (n) { if (!stats[n]) stats[n] = {permits:0,notes:0}; stats[n].permits++; }
+                    });
+                    ntData.forEach(function(nn) {
+                        var nm = (nn.contractor || "غير معروف").trim();
+                        if (nm) { if (!stats[nm]) stats[nm] = {permits:0,notes:0}; stats[nm].notes++; }
+                    });
+                    
+                    var labels = Object.keys(stats);
+                    var cL=[], cP=[], cN=[], cls={A:0,B:0,C:0,D:0};
+                    var rows = "";
+                    labels.forEach(function(c) {
+                        var d = stats[c];
+                        var r = d.permits > 0 ? (d.notes/d.permits)*100 : 0;
+                        var cl="", co="";
+                        if(r===0){cl="🟢 A (ممتاز)";co="background:#dcefe4;color:#24704d;";cls.A++;}
+                        else if(r<=30){cl="🔵 B (جيد)";co="background:#e8eee9;color:#5d7066;";cls.B++;}
+                        else if(r<=60){cl="🟡 C (متوسط)";co="background:#fff8e1;color:#8a6d3b;";cls.C++;}
+                        else{cl="🔴 D (خطر عالي)";co="background:#f7dddd;color:#a33f3f;";cls.D++;}
+                        cL.push(c);cP.push(d.permits);cN.push(d.notes);
+                        rows += '<tr><td style="font-weight:bold;">'+c+'</td><td style="text-align:center;">'+d.permits+'</td><td style="text-align:center;">'+d.notes+'</td><td style="text-align:center;font-weight:bold;">'+r.toFixed(1)+'%</td><td style="text-align:center;font-weight:bold;padding:8px;border-radius:8px;'+co+'">'+cl+'</td></tr>';
+                    });
+                    
+                    var ptbody = document.getElementById("performanceTableBody");
+                    if (ptbody) ptbody.innerHTML = rows;
+                    
+                    if (window._bc) { try{window._bc.destroy();}catch(e){} }
+                    if (window._pc) { try{window._pc.destroy();}catch(e){} }
+                    
+                    var barC = document.getElementById("contractorBarChart");
+                    var pieC = document.getElementById("classificationPieChart");
+                    if (barC && cL.length > 0) {
+                        window._bc = new Chart(barC, {type:"bar",data:{labels:cL,datasets:[{label:"إجمالي التصاريح",data:cP,backgroundColor:"#245c49"},{label:"إجمالي الملاحظات",data:cN,backgroundColor:"#b3402a"}]},options:{responsive:true,animation:false,scales:{y:{beginAtZero:true}}}});
+                    }
+                    if (pieC) {
+                        window._pc = new Chart(pieC, {type:"doughnut",data:{labels:["ممتاز (A)","جيد (B)","متوسط (C)","خطر عالي (D)"],datasets:[{data:[cls.A,cls.B,cls.C,cls.D],backgroundColor:["#24704d","#5d7066","#8a6d3b","#a33f3f"]}]},options:{responsive:true,animation:false}});
+                    }
+                }
+            } catch(e) {}
+            
+            try { if (typeof renderAnalyticsPage === "function") renderAnalyticsPage(); } catch(e) {}
+            
+            console.log("✅ تم عرض " + clrData.length + " رخصة في الجدول");
+        } catch(e) { console.warn(e); }
+    }
+    
+    setTimeout(loadAndDisplay, 2000);
+    setInterval(loadAndDisplay, 15000);
+    document.addEventListener("visibilitychange", function() {
+        if (document.visibilityState === "visible") setTimeout(loadAndDisplay, 500);
+    });
+    
+    console.log("✅ جاهز");
+})();
+</script>
+    
 </body>
 </html>
