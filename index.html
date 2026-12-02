@@ -1008,6 +1008,152 @@ function exportPerformanceToPDF() {
     console.log("✅ نظام تحميل البيانات جاهز");
 })();
 </script>
-
+<!-- ====================================================== -->
+<!-- جلب كل تصاريح الإخلاءات + عرض الرسوم البيانية -->
+<!-- ====================================================== -->
+<script>
+(function() {
+    "use strict";
+    
+    var SB_URL = "https://uuhldvdgyyxvtmjqqwex.supabase.co";
+    var SB_KEY = "sb_publishable_HM4vP8LsEZJaZC9Cyug5fg_fhQ050qL";
+    var H = {"apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY};
+    
+    /* دالة تجلب كل الصفحات (5 صفحات × 500 = 2174 سجل) */
+    async function fetchAll(table) {
+        var all = [], offset = 0;
+        while (true) {
+            try {
+                var res = await fetch(SB_URL + "/rest/v1/" + table + "?select=*&order=id.asc&limit=500&offset=" + offset, {headers: H});
+                if (!res.ok) break;
+                var data = await res.json();
+                if (!data || data.length === 0) break;
+                all = all.concat(data);
+                if (data.length < 500) break;
+                offset += 500;
+            } catch(e) { break; }
+        }
+        return all;
+    }
+    
+    /* إعادة رسم رسوم تصنيف المقاولين */
+    function renderPerfCharts() {
+        try {
+            if (typeof Chart === 'undefined' || typeof clearances === 'undefined') return;
+            
+            /* تجميع إحصائيات المقاولين */
+            var stats = {};
+            clearances.concat(emergencies || []).forEach(function(p) {
+                var n = (p.contractor || "غير معروف").trim();
+                if (n) { if (!stats[n]) stats[n] = {permits:0, notes:0}; stats[n].permits++; }
+            });
+            notes.forEach(function(n) {
+                var nm = (n.contractor || "غير معروف").trim();
+                if (nm) { if (!stats[nm]) stats[nm] = {permits:0, notes:0}; stats[nm].notes++; }
+            });
+            
+            var labels = Object.keys(stats);
+            var cLabels = [], cPermits = [], cNotes = [];
+            var classCounts = {A:0, B:0, C:0, D:0};
+            var tableRows = '';
+            
+            labels.forEach(function(c) {
+                var d = stats[c];
+                var ratio = d.permits > 0 ? (d.notes / d.permits) * 100 : 0;
+                var cls = '', color = '';
+                if (ratio === 0) { cls = '🟢 A (ممتاز)'; color = 'background:#dcefe4;color:#24704d;'; classCounts.A++; }
+                else if (ratio <= 30) { cls = '🔵 B (جيد)'; color = 'background:#e8eee9;color:#5d7066;'; classCounts.B++; }
+                else if (ratio <= 60) { cls = '🟡 C (متوسط)'; color = 'background:#fff8e1;color:#8a6d3b;'; classCounts.C++; }
+                else { cls = '🔴 D (خطر عالي)'; color = 'background:#f7dddd;color:#a33f3f;'; classCounts.D++; }
+                cLabels.push(c); cPermits.push(d.permits); cNotes.push(d.notes);
+                tableRows += '<tr><td style="font-weight:bold;">'+c+'</td><td style="text-align:center;">'+d.permits+'</td><td style="text-align:center;">'+d.notes+'</td><td style="text-align:center;font-weight:bold;">'+ratio.toFixed(1)+'%</td><td style="text-align:center;font-weight:bold;padding:8px;border-radius:8px;'+color+'">'+cls+'</td></tr>';
+            });
+            
+            /* تحديث الجدول */
+            var tbody = document.getElementById('performanceTableBody');
+            if (tbody) tbody.innerHTML = tableRows || '<tr><td colspan="5">لا توجد بيانات</td></tr>';
+            
+            /* تدمير الرسوم القديمة وإعادة رسمها */
+            var barCtx = document.getElementById('contractorBarChart');
+            var pieCtx = document.getElementById('classificationPieChart');
+            
+            /* البحث عن الرسوم الموجودة وتدميرها */
+            if (window._myBarChart) { try { window._myBarChart.destroy(); } catch(e){} }
+            if (window._myPieChart) { try { window._myPieChart.destroy(); } catch(e){} }
+            
+            if (barCtx && cLabels.length > 0) {
+                window._myBarChart = new Chart(barCtx, {
+                    type: 'bar',
+                    data: { labels: cLabels, datasets: [
+                        {label:'إجمالي التصاريح', data:cPermits, backgroundColor:'#245c49'},
+                        {label:'إجمالي الملاحظات', data:cNotes, backgroundColor:'#b3402a'}
+                    ]},
+                    options: {responsive:true, animation:false, scales:{y:{beginAtZero:true}}}
+                });
+            }
+            if (pieCtx) {
+                window._myPieChart = new Chart(pieCtx, {
+                    type: 'doughnut',
+                    data: { labels:['ممتاز (A)','جيد (B)','متوسط (C)','خطر عالي (D)'],
+                            datasets:[{data:[classCounts.A,classCounts.B,classCounts.C,classCounts.D],
+                                       backgroundColor:['#24704d','#5d7066','#8a6d3b','#a33f3f']}]},
+                    options: {responsive:true, animation:false}
+                });
+            }
+            console.log("✅ تم رسم رسوم تصنيف المقاولين");
+        } catch(e) { console.warn("رسوم المقاولين:", e); }
+    }
+    
+    /* دالة تحميل كل البيانات */
+    async function loadAll() {
+        try {
+            var clr = await fetchAll("clearances");
+            var emg = await fetchAll("emergencies");
+            var nt = await fetchAll("notes");
+            
+            /* تحويل البيانات */
+            var clrData = clr.map(function(r){return{id:r.id,permit:r.permit||"",contractor:r.contractor||"",owner:r.owner||"",location:r.location||"",images:Array.isArray(r.images)?r.images:[]};});
+            var emgData = emg.map(function(r){return{id:r.id,permit:r.permit||"",contractor:r.contractor||"",owner:r.owner||"",labReceive:r.lab_receive||"",start:r.work_start||"",end:r.work_end||"",location:r.location||"",images:Array.isArray(r.images)?r.images:[]};});
+            var ntData = nt.map(function(r){return{id:r.id,type:r.type||"مشاريع الأمانة",date:r.note_date||"",permit:r.permit||"",contractor:r.contractor||"",owner:r.owner||"",reason:r.reason||"",action:r.action||"",before:r.before_image||"",after:r.after_image||"",completed:!!r.completed};});
+            
+            /* حفظ في localStorage */
+            try { localStorage.setItem("clearances", JSON.stringify(clrData)); localStorage.setItem("emergencies", JSON.stringify(emgData)); localStorage.setItem("notes", JSON.stringify(ntData)); } catch(e){}
+            
+            /* تحديث المصفوفات */
+            try {
+                if (typeof clearances !== "undefined") { clearances.length = 0; for(var i=0;i<clrData.length;i++) clearances.push(clrData[i]); }
+                if (typeof emergencies !== "undefined") { emergencies.length = 0; for(var j=0;j<emgData.length;j++) emergencies.push(emgData[j]); }
+                if (typeof notes !== "undefined") { notes.length = 0; for(var k=0;k<ntData.length;k++) notes.push(ntData[k]); }
+            } catch(e) {}
+            
+            /* عرض البيانات */
+            try {
+                if (typeof renderClearances === "function") renderClearances();
+                if (typeof renderEmergencies === "function") renderEmergencies();
+                if (typeof renderNotes === "function") renderNotes();
+                if (typeof updateDashboard === "function") updateDashboard();
+            } catch(e) {}
+            
+            /* رسم الرسوم البيانية */
+            renderPerfCharts();
+            try { if (typeof renderAnalyticsPage === "function") renderAnalyticsPage(); } catch(e) {}
+            
+            console.log("✅ تم: "+clr.length+" إخلاء، "+emg.length+" طوارئ، "+nt.length+" ملاحظات");
+        } catch(e) { console.warn("loadAll:", e); }
+    }
+    
+    /* تشغيل بعد 2 ثانية */
+    setTimeout(loadAll, 2000);
+    /* كل 15 ثانية */
+    setInterval(loadAll, 15000);
+    /* عند العودة للتطبيق */
+    document.addEventListener("visibilitychange", function() {
+        if (document.visibilityState === "visible") setTimeout(loadAll, 500);
+    });
+    
+    console.log("✅ جاهز - سيجلب كل البيانات ويرسم الرسوم");
+})();
+</script>
+    
 </body>
 </html>
