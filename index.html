@@ -771,6 +771,11 @@ function exportPerformanceToPDF() {
     var SB_KEY = "sb_publishable_HM4vP8LsEZJaZC9Cyug5fg_fhQ050qL";
     var H = {"apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY};
     
+    /* تعطيل dbInsert - يمنع syncFromCloud من إعادة رفع 1674 سجل */
+    /* هذا يمنع الاختفاء: البيانات تظهر ثم تختفر بسبب البطء */
+    window.dbInsert = async function() { return null; };
+    console.log("🔒 dbInsert معطّلة - لن تعاد رفع السجلات");
+    
     async function fetchAll(table) {
         var all = [], offset = 0;
         while (true) {
