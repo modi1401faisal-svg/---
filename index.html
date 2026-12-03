@@ -2085,4 +2085,69 @@ function exportPerformanceToPDF() {
 </script>
     
 </body>
+    <!-- إجبار عرض كل الرخص -->
+<script>
+var cachedHtml = "";
+var cachedCount = 0;
+
+async function fetchAllClearances() {
+    try {
+        var all = [], offset = 0;
+        while (true) {
+            var res = await fetch("https://uuhldvdgyyxvtmjqqwex.supabase.co/rest/v1/clearances?select=permit,contractor,owner,location,images&order=id.asc&limit=500&offset=" + offset, {
+                headers: {"apikey": "sb_publishable_HM4vP8LsEZJaZC9Cyug5fg_fhQ050qL", "Authorization": "Bearer sb_publishable_HM4vP8LsEZJaZC9Cyug5fg_fhQ050qL"}
+            });
+            if (!res.ok) break;
+            var data = await res.json();
+            if (!data || data.length === 0) break;
+            all = all.concat(data);
+            if (data.length < 500) break;
+            offset += 500;
+        }
+        
+        cachedHtml = "";
+        all.forEach(function(item) {
+            var imgs = Array.isArray(item.images) ? item.images.length : 0;
+            cachedHtml += '<tr><td>' + (item.permit||"") + '</td><td>' + (item.contractor||"") + '</td><td>' + (item.owner||"") + '</td><td>' + (item.location||"") + '</td><td><span style="font-size:11px;color:#999;">' + (imgs > 0 ? imgs + " صورة" : "لا توجد") + '</span></td><td><button class="edit">تعديل</button> <button class="delete">حذف</button></td></tr>';
+        });
+        cachedCount = all.length;
+        console.log("✅ جلبت " + all.length + " رخصة إخلاء");
+    } catch(e) { console.warn("خطأ:", e); }
+}
+
+/* إجبار الجدول كل ثانيتين */
+setInterval(function() {
+    if (cachedHtml) {
+        var tbody = document.getElementById("clearanceTable");
+        if (tbody && tbody.innerHTML !== cachedHtml) {
+            tbody.innerHTML = cachedHtml;
+        }
+        var cc = document.getElementById("clearanceCount");
+        if (cc && cc.textContent !== String(cachedCount)) {
+            cc.textContent = cachedCount;
+        }
+        /* تحديث المصفوفة أيضاً */
+        try {
+            if (typeof clearances !== "undefined" && clearances.length < cachedCount) {
+                /* قراءة من localStorage الذي حدّثناه */
+                var stored = JSON.parse(localStorage.getItem("clearances") || "[]");
+                if (stored.length > clearances.length) {
+                    clearances.length = 0;
+                    for (var i = 0; i < stored.length; i++) clearances.push(stored[i]);
+                }
+            }
+        } catch(e) {}
+    }
+}, 2000);
+
+/* تحميل كل 20 ثانية */
+setTimeout(fetchAllClearances, 1500);
+setInterval(fetchAllClearances, 20000);
+
+/* عند العودة للتطبيق */
+document.addEventListener("visibilitychange", function() {
+    if (document.visibilityState === "visible") setTimeout(fetchAllClearances, 500);
+});
+</script>
+    
 </html>
