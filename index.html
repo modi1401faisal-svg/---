@@ -4633,7 +4633,6 @@ function exportPerformanceToPDF() {
         finally { window._savingEmergency = false; }
     };
 </script>
-    <script>
 window.addEventListener('load', function() {
 setTimeout(async function() {
 var H = {"apikey":"sb_publishable_HM4vP8LsEZJaZC9Cyug5fg_fhQ050qL","Authorization":"Bearer sb_publishable_HM4vP8LsEZJaZC9Cyug5fg_fhQ050qL"};
@@ -4648,52 +4647,48 @@ if(data.length < 500) break;
 offset += 500;
 }
 
-function buildRows(start, end) {
+function buildRows() {
 var html = "";
-for (var i = start; i < end && i < all.length; i++) {
+for (var i = 0; i < all.length; i++) {
 var r = all[i];
 html += "<tr><td>"+(r.permit||"")+"</td><td>"+(r.contractor||"")+"</td><td>"+(r.owner||"")+"</td><td>"+(r.location||"")+"</td><td>لا توجد</td><td><button class='edit'>تعديل</button> <button class='delete'>حذف</button></td></tr>";
 }
 return html;
 }
 
-var tbody = document.getElementById("clearanceTable");
-if (tbody) {
-tbody.innerHTML = buildRows(0, all.length);
+var fullHtml = buildRows();
 
-/* 👁️ المراقب: يكتشف أي تغيير ويعيد 2174 فوراً */
-var obs = new MutationObserver(function() {
-var rows = tbody.children.length;
-if (rows > 0 && rows < all.length) {
-obs.disconnect();
-tbody.insertAdjacentHTML('beforeend', buildRows(rows, all.length));
-obs.observe(tbody, {childList: true});
+/* وضع البيانات */
+function apply() {
+var t = document.getElementById("clearanceTable");
+if (t && t.children.length < all.length) {
+t.innerHTML = fullHtml;
 }
-});
-obs.observe(tbody, {childList: true});
-}
-
 var c = document.getElementById("clearanceCount");
-if (c) {
+if (c && c.textContent !== String(all.length)) {
 c.textContent = all.length;
-var cObs = new MutationObserver(function() {
-if (c.textContent !== String(all.length)) {
-cObs.disconnect();
-c.textContent = all.length;
-cObs.observe(c, {childList: true, characterData: true, subtree: true});
 }
-});
-cObs.observe(c, {childList: true, characterData: true, subtree: true});
-}
-
 try {
-if (typeof clearances !== "undefined") {
+if (typeof clearances !== "undefined" && clearances.length < all.length) {
 clearances.length = 0;
 for (var i = 0; i < all.length; i++) {
 clearances.push({id:all[i].id, permit:all[i].permit||"", contractor:all[i].contractor||"", owner:all[i].owner||"", location:all[i].location||"", images:[]});
 }
 }
 } catch(e) {}
+}
+
+/* التطبيق الأول */
+apply();
+
+/* 👁️ مراقبة الصفحة كلها */
+var obs = new MutationObserver(function() {
+apply();
+});
+obs.observe(document.body, {childList: true, subtree: true});
+
+/* 💪 احتياط: كل 100 مللي ثانية */
+setInterval(apply, 100);
 
 }, 3000);
 });
