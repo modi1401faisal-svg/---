@@ -4633,65 +4633,48 @@ function exportPerformanceToPDF() {
         finally { window._savingEmergency = false; }
     };
 </script>
-window.addEventListener('load', function() {
-setTimeout(async function() {
+<script>
+/* 1. إصلاح dbFetchAll - تجلب كل الصفحات */
+window.dbFetchAll = async function(t) {
 var H = {"apikey":"sb_publishable_HM4vP8LsEZJaZC9Cyug5fg_fhQ050qL","Authorization":"Bearer sb_publishable_HM4vP8LsEZJaZC9Cyug5fg_fhQ050qL"};
-var all = [], offset = 0;
+var a = [], o = 0;
 while(true) {
-var res = await fetch("https://uuhldvdgyyxvtmjqqwex.supabase.co/rest/v1/clearances?select=permit,contractor,owner,location&order=id.asc&limit=500&offset=" + offset, {headers: H});
-if(!res.ok) break;
-var data = await res.json();
-if(!data || data.length === 0) break;
-all = all.concat(data);
-if(data.length < 500) break;
-offset += 500;
+var r = await fetch("https://uuhldvdgyyxvtmjqqwex.supabase.co/rest/v1/"+t+"?select=*&order=id.asc&limit=500&offset="+o, {headers:H});
+if(!r.ok) break;
+var d = await r.json();
+if(!d||d.length===0) break;
+a = a.concat(d);
+if(d.length<500) break;
+o += 500;
 }
+return a;
+};
 
-function buildRows() {
-var html = "";
-for (var i = 0; i < all.length; i++) {
-var r = all[i];
-html += "<tr><td>"+(r.permit||"")+"</td><td>"+(r.contractor||"")+"</td><td>"+(r.owner||"")+"</td><td>"+(r.location||"")+"</td><td>لا توجد</td><td><button class='edit'>تعديل</button> <button class='delete'>حذف</button></td></tr>";
-}
-return html;
-}
-
-var fullHtml = buildRows();
-
-/* وضع البيانات */
-function apply() {
-var t = document.getElementById("clearanceTable");
-if (t && t.children.length < all.length) {
-t.innerHTML = fullHtml;
-}
-var c = document.getElementById("clearanceCount");
-if (c && c.textContent !== String(all.length)) {
-c.textContent = all.length;
-}
+/* 2. إصلاح saveLocalData - لا تحفظ أقل من الموجود */
+window.saveLocalData = function(k, d) {
 try {
-if (typeof clearances !== "undefined" && clearances.length < all.length) {
-clearances.length = 0;
-for (var i = 0; i < all.length; i++) {
-clearances.push({id:all[i].id, permit:all[i].permit||"", contractor:all[i].contractor||"", owner:all[i].owner||"", location:all[i].location||"", images:[]});
+var cur = JSON.parse(localStorage.getItem(k)||"[]");
+if(Array.isArray(d) && Array.isArray(cur) && d.length < cur.length) return;
+localStorage.setItem(k, JSON.stringify(d));
+} catch(e){}
+};
+
+/* 3. إصلاح renderClearances - اعرض كل السجلات */
+window.renderClearances = function() {
+var tb = document.getElementById("clearanceTable");
+if(!tb) return;
+if(typeof clearances==="undefined"||clearances.length===0){tb.innerHTML='<tr><td colspan="6">لا توجد رخص</td></tr>';return;}
+var h = "";
+for(var i=0;i<clearances.length;i++){
+var it = clearances[i];
+var im = (it.images&&it.images.length)?it.images.length+" صورة":"لا توجد";
+h += '<tr><td>'+(it.permit||"")+'</td><td>'+(it.contractor||"")+'</td><td>'+(it.owner||"")+'</td><td>'+(it.location||"")+'</td><td><span style="font-size:11px;color:#999;">'+im+'</span></td><td><button class="edit">تعديل</button> <button class="delete">حذف</button></td></tr>';
 }
-}
-} catch(e) {}
-}
+tb.innerHTML = h;
+};
 
-/* التطبيق الأول */
-apply();
-
-/* 👁️ مراقبة الصفحة كلها */
-var obs = new MutationObserver(function() {
-apply();
-});
-obs.observe(document.body, {childList: true, subtree: true});
-
-/* 💪 احتياط: كل 100 مللي ثانية */
-setInterval(apply, 100);
-
-}, 3000);
-});
+/* تشغيل المزامنة */
+setTimeout(function(){ if(typeof syncFromCloud==="function") syncFromCloud(); }, 3000);
 </script>
     
 </body>
