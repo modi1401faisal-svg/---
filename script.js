@@ -176,27 +176,20 @@ async function dbFetchAll(tableName) {
         var allData = [];
         var offset = 0;
         var limit = 500;
-        var pageCount = 0;
         while (true) {
-            pageCount++;
             var url = REST_URL + tableName + "?select=*&order=id.asc&limit=" + limit + "&offset=" + offset;
-            console.log("📄 جلب " + tableName + " - صفحة " + pageCount);
             var res = await fetch(url, { headers: HEADERS });
-            if (!res.ok) {
-                console.error("❌ خطأ قراءة " + tableName + ": HTTP " + res.status);
-                return allData.length > 0 ? allData : null;
-            }
+            if (!res.ok) { break; }
             var pageData = await res.json();
-            if (!Array.isArray(pageData) || pageData.length === 0) break;
+            if (!Array.isArray(pageData) || pageData.length === 0) { break; }
             allData = allData.concat(pageData);
-            console.log("✅ تم جلب " + pageData.length + " (المجموع: " + allData.length + ")");
-            if (pageData.length < limit) break;
+            if (pageData.length < limit) { break; }
             offset += limit;
-            if (offset > 100000) break;
         }
-        console.log("✅ إجمالي " + tableName + ": " + allData.length + " سجل");
         return allData;
-    } catch (e) { console.error("❌ dbFetchAll:", e); return null; }
+    } catch (e) {
+        return null;
+    }
 }
 
 function checkCloudHealth() {
