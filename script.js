@@ -1376,7 +1376,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     initialImageMigration()
-        .catch(function(e) { console.warn("تحذير ترحيل:", e); return null; })
         .then(function () { return syncFromCloud(); })
         .then(function () { return initialImageMigration(); })
         .then(function () { renderClearances(); renderEmergencies(); renderNotes(); updateDashboard(); })
