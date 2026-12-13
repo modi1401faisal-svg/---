@@ -759,5 +759,14 @@ function exportPerformanceToPDF() {
     };
 
 </script>
+    <script>
+if (localStorage.getItem("_v_clean") !== "yes") {
+    localStorage.removeItem("clearances");
+    localStorage.removeItem("emergencies");
+    localStorage.removeItem("notes");
+    localStorage.setItem("_v_clean", "yes");
+}
+</script>
+    
 </body>
 </html>
