@@ -286,7 +286,7 @@ async function syncFromCloud() {
         for (let i = 0; i < task.array.length; i++) {
             const item = task.array[i];
             if (item.id && cloudMap[item.id]) { task.array[i] = cloudMap[item.id]; delete cloudMap[item.id]; }
-            else if (item.id && !cloudMap[item.id]) { try { const ins = await dbInsert(task.table, task.toRow(item)); if (ins && ins.id) item.id = ins.id; } catch (e) {} }
+            else if (item.id && !cloudMap[item.id]) { /* لا تعد رفعه - منع المكررات */ }
             else { try { const ins = await dbInsert(task.table, task.toRow(item)); if (ins && ins.id) item.id = ins.id; } catch (e) {} }
         }
         Object.values(cloudMap).forEach(function (item) { task.array.push(item); });
