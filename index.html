@@ -767,6 +767,99 @@ if (localStorage.getItem("_v_clean") !== "yes") {
     localStorage.setItem("_v_clean", "yes");
 }
 </script>
+    <!-- منع تكرار الرخص + حماية الاشتراك -->
+<script>
+(function() {
+    "use strict";
+
+    /* 1. منع تكرار رخص الإخلاءات */
+    var origSaveClr = window.saveClearance;
+    if (typeof origSaveClr === "function") {
+        window.saveClearance = async function() {
+            var pEl = document.getElementById("clearancePermit");
+            var permit = pEl ? pEl.value.trim() : "";
+            if (permit && typeof clearances !== "undefined") {
+                if (typeof editingClearance === "undefined" || editingClearance < 0) {
+                    for (var i = 0; i < clearances.length; i++) {
+                        if (String(clearances[i].permit || "") === permit) {
+                            if (confirm("رقم " + permit + " موجود مسبقاً.\nتحديث الرخصة الموجودة؟")) {
+                                editingClearance = i;
+                            } else { return; }
+                            break;
+                        }
+                    }
+                }
+            }
+            return origSaveClr.apply(this, arguments);
+        };
+    }
+
+    /* 2. منع تكرار رخص الطوارئ */
+    var origSaveEmg = window.saveEmergency;
+    if (typeof origSaveEmg === "function") {
+        window.saveEmergency = async function() {
+            var pEl = document.getElementById("emergencyPermit");
+            var permit = pEl ? pEl.value.trim() : "";
+            if (permit && typeof emergencies !== "undefined") {
+                if (typeof editingEmergency === "undefined" || editingEmergency < 0) {
+                    for (var i = 0; i < emergencies.length; i++) {
+                        if (String(emergencies[i].permit || "") === permit) {
+                            if (confirm("رقم " + permit + " موجود مسبقاً.\nتحديث الرخصة الموجودة؟")) {
+                                editingEmergency = i;
+                            } else { return; }
+                            break;
+                        }
+                    }
+                }
+            }
+            return origSaveEmg.apply(this, arguments);
+        };
+    }
+
+    /* 3. حماية عند تجديد الاشتراك */
+    var FLAG = "_sub_check";
+    var SB = "https://uuhldvdgyyxvtmjqqwex.supabase.co";
+    var KEY = "sb_publishable_HM4vP8LsEZJaZC9Cyug5fg_fhQ050qL";
+
+    async function checkSub() {
+        try {
+            var res = await fetch(SB + "/rest/v1/clearances?select=id&limit=1", {
+                headers: { "apikey": KEY, "Authorization": "Bearer " + KEY }
+            });
+            if (res.status === 401 || res.status === 403) {
+                if (localStorage.getItem(FLAG) !== "expired") {
+                    localStorage.setItem(FLAG, "expired");
+                    showBanner();
+                }
+            } else if (res.ok) {
+                if (localStorage.getItem(FLAG) === "expired") {
+                    localStorage.removeItem(FLAG);
+                    localStorage.removeItem("clearances");
+                    localStorage.removeItem("emergencies");
+                    localStorage.removeItem("notes");
+                    location.reload();
+                }
+            }
+        } catch(e) {}
+    }
+
+    function showBanner() {
+        try {
+            var old = document.getElementById("sub-banner");
+            if (old) old.remove();
+            var b = document.createElement("div");
+            b.id = "sub-banner";
+            b.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:999999;background:#dc2626;color:#fff;padding:12px;text-align:center;font-size:14px;direction:rtl;";
+            b.innerHTML = "⚠️ انتهى اشتراك Supabase. بعد التجديد يستعيد التطبيق البيانات تلقائياً.";
+            document.body.appendChild(b);
+        } catch(e) {}
+    }
+
+    setTimeout(checkSub, 3000);
+    setInterval(checkSub, 600000);
+    console.log("✅ منع التكرار + حماية الاشتراك مفعّلة");
+})();
+</script>
     
 </body>
 </html>
