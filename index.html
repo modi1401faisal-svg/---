@@ -195,6 +195,8 @@
             <button id="btn-report-word" class="btn-gold">تنزيل Word</button>
           </div>
         </div>
+        <!-- تحليلات الملاحظات: رسم بياني لأكثر المواقع تكراراً + سجل الملاحظات -->
+        <div id="reports-analytics" class="reports-analytics"></div>
         <div id="report-preview" class="report-pages hidden"></div>
       </section>
 
@@ -206,6 +208,55 @@
     <div class="modal">
       <h3 id="modal-title">إضافة مشروع</h3>
       <form id="project-form">
+        <!-- ===== مسح باركود رخصة المشروع: قراءة رمز QR/الباركود من ورقة الرخصة تلقائياً ===== -->
+        <div class="lic-scan" id="lic-scan">
+          <div class="lic-head">
+            <span class="lic-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                <g fill="currentColor">
+                  <rect x="3" y="3" width="8" height="8" rx="1.2"/>
+                  <rect x="13" y="3" width="8" height="8" rx="1.2"/>
+                  <rect x="3" y="13" width="8" height="8" rx="1.2"/>
+                  <rect x="13.5" y="13.5" width="2.7" height="2.7"/>
+                  <rect x="17" y="13.5" width="2.7" height="2.7"/>
+                  <rect x="13.5" y="17" width="2.7" height="2.7"/>
+                  <rect x="17" y="17" width="2.7" height="2.7"/>
+                  <rect x="19.6" y="13.5" width="1.4" height="1.4"/>
+                  <rect x="13.5" y="19.6" width="1.4" height="1.4"/>
+                </g>
+                <g fill="var(--navy)">
+                  <rect x="5.2" y="5.2" width="3.6" height="3.6" rx=".5"/>
+                  <rect x="15.2" y="5.2" width="3.6" height="3.6" rx=".5"/>
+                  <rect x="5.2" y="15.2" width="3.6" height="3.6" rx=".5"/>
+                </g>
+              </svg>
+            </span>
+            <div>
+              <b>مسح باركود رخصة المشروع (اختياري — يُعبّئ النموذج تلقائياً)</b>
+              <span class="lic-sub">وجّه كاميرا الجهاز إلى الباركود المطبوع في ورقة الرخصة فيُقرأ فوراً وتفتح خانة بيانات الرخصة معبأة تلقائياً لمراجعتها وتعديلها، ثم تنفتح خانة إضافة الصور والملاحظات بالأسفل. ما لا يحتويه الباركود يُترك فارغاً تلقائياً (لا يُخترع أي بيان).</span>
+            </div>
+          </div>
+          <div class="upload-row">
+            <button type="button" id="lic-qr-cam-btn" class="btn-gold">مسح الباركود بالكاميرا</button>
+            <button type="button" id="lic-qr-file-btn" class="btn-ghost">رفع صورة الرخصة وقراءة باركودها</button>
+          </div>
+          <details class="lic-ocr-details">
+            <summary>القراءة الضوئية الكاملة من صورة الرخصة أو ملف PDF (OCR عربي)</summary>
+            <div class="upload-row">
+              <button type="button" id="lic-cam-btn" class="btn-ghost">تصوير الرخصة بالكاميرا</button>
+              <button type="button" id="lic-file-btn" class="btn-ghost">رفع صورة أو ملف PDF</button>
+            </div>
+          </details>
+          <input type="file" id="lic-camera" accept="image/*" capture="environment" class="visually-hidden">
+          <input type="file" id="lic-file" accept="image/*,.pdf,application/pdf" class="visually-hidden">
+          <input type="file" id="lic-qr-file" accept="image/*" class="visually-hidden">
+          <div id="lic-progress" class="lic-progress hidden">
+            <div class="lic-bar"><i id="lic-bar-fill"></i></div>
+            <span id="lic-status">جارٍ قراءة الرخصة...</span>
+          </div>
+          <div id="lic-result" class="hidden"></div>
+        </div>
+        <div id="f-images-area">
         <label>صور المشروع (حتى 5 صور)</label>
         <div class="upload-row">
           <button type="button" id="f-pick-btn" class="btn-ghost">اختيار من المعرض</button>
@@ -213,13 +264,29 @@
         </div>
         <input type="file" id="f-file" accept="image/*" multiple class="visually-hidden">
         <input type="file" id="f-camera" accept="image/*" capture="environment" class="visually-hidden">
-        <p class="upload-hint">بعد الاختيار أو التصوير تظهر الصور أدناه — اكتب تصنيفاً لكل صورة (اختياري)</p>
+        <p class="upload-hint">بعد الاختيار أو التصوير تظهر الصور أدناه — اختر تصنيف كل صورة من قائمتها (يمكن تعديله لاحقاً من بطاقة المشروع)</p>
         <div id="f-images-list"></div>
-        <label for="f-projectName">اسم المشروع *</label>
-        <input type="text" id="f-projectName" autocomplete="off" required>
+        </div>
+        <label for="f-projectName">اسم المشروع</label>
+        <input type="text" id="f-projectName" autocomplete="off">
+        <p class="upload-hint">لا حاجة لكتابته — يُشتق تلقائياً من رقم الرخصة عند المسح، ويُشتق من التاريخ إن تُرك فارغاً</p>
         <label for="f-contractor">المقاول</label>
         <input type="text" id="f-contractor" autocomplete="off">
         <datalist id="project-names-dl"></datalist>
+        <!-- بيانات الرخصة: تُستخرج تلقائياً عند مسح الرخصة — قابلة للمراجعة والتعديل قبل الحفظ -->
+        <details class="lic-fields" id="lic-fields">
+          <summary class="lic-fields-title">بيانات الرخصة — تُعبّأ تلقائياً من الباركود (تظهر بعد المسح للمراجعة والتعديل)</summary>
+          <label for="f-consultant">اسم الاستشاري</label>
+          <input type="text" id="f-consultant" autocomplete="off">
+          <label for="f-owner">الجهة المالكة</label>
+          <input type="text" id="f-owner" autocomplete="off">
+          <label for="f-licenseNum">رقم الرخصة</label>
+          <input type="text" id="f-licenseNum" inputmode="numeric" autocomplete="off">
+          <label for="f-licenseType">نوع الرخصة</label>
+          <input type="text" id="f-licenseType" autocomplete="off">
+          <label for="f-recipient">اسم المستلم</label>
+          <input type="text" id="f-recipient" autocomplete="off">
+        </details>
         <label for="f-location">الموقع (وصف مختصر)</label>
         <input type="text" id="f-location">
         <!-- الموقع الجغرافي: تحديد على الخريطة + حفظ الإحداثيات + مشاركة واتساب -->
@@ -282,6 +349,62 @@
       </div>
     </div>
   </div>
+
+  <!-- ================= نافذة مطابقة الرخصة بالبيانات المستخرجة ================= -->
+  <div id="lic-view-overlay" class="overlay hidden">
+    <div class="modal modal-license">
+      <div class="map-head">
+        <h3>مطابقة الرخصة الأصلية مع البيانات المستخرجة</h3>
+        <button type="button" id="lic-view-close" class="icon-btn danger">إغلاق</button>
+      </div>
+      <div id="lic-view-body"></div>
+    </div>
+  </div>
+
+  <!-- ================= نافذة مسح باركود الرخصة بالكاميرا ================= -->
+  <div id="lic-scan-overlay" class="overlay hidden">
+    <div class="modal modal-scan">
+      <div class="map-head">
+        <h3>مسح باركود الرخصة</h3>
+        <button type="button" id="lic-scan-close" class="icon-btn danger">إغلاق</button>
+      </div>
+      <div class="scan-stage">
+        <video id="lic-scan-video" playsinline muted autoplay></video>
+        <div class="scan-frame" aria-hidden="true">
+          <span class="sf-c c-tl"></span><span class="sf-c c-tr"></span>
+          <span class="sf-c c-bl"></span><span class="sf-c c-br"></span>
+          <span class="scan-line"></span>
+        </div>
+        <div class="scan-hint">وجّه الكاميرا نحو الباركود — يُقرأ تلقائياً بمجرد ظهوره بوضوح</div>
+      </div>
+      <div id="lic-scan-status" class="geo-status hidden"></div>
+      <div class="map-tools">
+        <button type="button" id="lic-copy-link" class="btn-gold hidden">نسخ رابط الموقع</button>
+        <button type="button" id="lic-scan-retry" class="btn-gold hidden">إعادة محاولة تشغيل الكاميرا</button>
+        <button type="button" id="lic-scan-torch" class="btn-ghost hidden">تشغيل إضاءة الفلاش</button>
+        <button type="button" id="lic-scan-upload" class="btn-ghost">قراءة الباركود من صورة بالجهاز</button>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="lic-scan-cancel" class="btn-ghost">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= نافذة تعديل تصنيف صورة من بطاقة المشروع ================= -->
+  <div id="imgclass-overlay" class="overlay hidden">
+    <div class="modal modal-small">
+      <h3 id="imgclass-title">تعديل تصنيف الصورة</h3>
+      <label for="imgclass-select">اختر تصنيف الصورة</label>
+      <select id="imgclass-select"></select>
+      <div class="modal-actions">
+        <button type="button" id="imgclass-cancel" class="btn-ghost">إلغاء</button>
+        <button type="button" id="imgclass-save" class="btn-primary">حفظ التصنيف</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ملف استبدال صورة واحدة من بطاقة المشروع -->
+  <input type="file" id="img-replace-input" accept="image/*" class="visually-hidden">
 
   <!-- رسالة إشعار عائمة -->
   <div id="toast" class="hidden"></div>
