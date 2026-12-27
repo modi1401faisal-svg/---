@@ -233,7 +233,7 @@
             </span>
             <div>
               <b>مسح باركود رخصة المشروع (اختياري — يُعبّئ النموذج تلقائياً)</b>
-              <span class="lic-sub">وجّه كاميرا الجهاز إلى الباركود المطبوع في ورقة الرخصة فيُقرأ فوراً وتفتح خانة بيانات الرخصة معبأة تلقائياً لمراجعتها وتعديلها، ثم تنفتح خانة إضافة الصور والملاحظات بالأسفل. ما لا يحتويه الباركود يُترك فارغاً تلقائياً (لا يُخترع أي بيان).</span>
+              <span class="lic-sub">وجّه كاميرا الجهاز إلى الباركود المطبوع في ورقة الرخصة فيُقرأ فوراً، وتُثبَّت صفحة الرخصة الرسمية من منصة بلدي داخل النافذة، وتُجلب بياناتها وتُعبّأ الحقول وتُقفل تلقائياً — فيبقى لديك فقط إضافة الصور والملاحظات ثم الحفظ. ما لا يحتويه الباركود يُترك فارغاً (لا يُخترع أي بيان).</span>
             </div>
           </div>
           <div class="upload-row">
@@ -275,7 +275,7 @@
         <datalist id="project-names-dl"></datalist>
         <!-- بيانات الرخصة: تُستخرج تلقائياً عند مسح الرخصة — قابلة للمراجعة والتعديل قبل الحفظ -->
         <details class="lic-fields" id="lic-fields">
-          <summary class="lic-fields-title">بيانات الرخصة — تُعبّأ تلقائياً من الباركود (تظهر بعد المسح للمراجعة والتعديل)</summary>
+          <summary class="lic-fields-title">بيانات الرخصة — تُعبّأ وتُثبَّت تلقائياً من منصة بلدي بعد المسح (تُفتح للإكمال عند تعذر الجلب)</summary>
           <label for="f-consultant">اسم الاستشاري</label>
           <input type="text" id="f-consultant" autocomplete="off">
           <label for="f-owner">الجهة المالكة</label>
@@ -286,6 +286,20 @@
           <input type="text" id="f-licenseType" autocomplete="off">
           <label for="f-recipient">اسم المستلم</label>
           <input type="text" id="f-recipient" autocomplete="off">
+        </details>
+        <!-- صفحة الرخصة الرقمية من منصة بلدي: تُثبَّت داخل التطبيق بعد المسح مباشرة
+             وتعرض بيانات الحفر الرسمية (الموقع والمسارات وفترة العمل) دون مغادرة النموذج -->
+        <details class="lic-balady" id="lic-balady">
+          <summary class="lic-balady-title">صفحة الرخصة الرقمية من منصة بلدي — مثبتة داخل التطبيق (بيانات رسمية تُجلب وتُقفل تلقائياً)</summary>
+          <div id="lic-balady-status" class="balady-status hidden"></div>
+          <div id="lic-balady-summary" class="balady-summary hidden"></div>
+          <div class="balady-frame-wrap">
+            <iframe id="lic-balady-frame" title="صفحة الرخصة على منصة بلدي" referrerpolicy="no-referrer" loading="lazy"></iframe>
+          </div>
+          <div class="upload-row">
+            <button type="button" id="lic-balady-open" class="btn-ghost">فتح الصفحة في نافذة جديدة</button>
+            <button type="button" id="lic-balady-refresh" class="btn-ghost">تحديث الصفحة</button>
+          </div>
         </details>
         <label for="f-location">الموقع (وصف مختصر)</label>
         <input type="text" id="f-location">
