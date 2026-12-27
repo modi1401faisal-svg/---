@@ -3368,6 +3368,11 @@ let licBaladySummary = null; // ملخص البيانات الرسمية الم�
 // بعد نشرها انسخ معرفها من لوحة Appwrite وضعه هنا بين علامتي التنصيص ثم أعد رفع script.js
 const BALADY_FN_ID = "";
 
+// وسيط جاهز منشور يعمل كسحابة صغيرة: يقرأ صفحة الرخصة من بلدي من الخادم (بتجاوز قيد CORS)
+// ويعيد بياناتها JSON — بذلك يعمل الجلب التلقائي فوراً دون أي خطوة إضافية.
+// إن تعذر الوصول إليه يجرب التطبيق تلقائياً دالة Appwrite ثم الجلب المباشر ثم الوكلاء.
+const BALADY_PROXY_URL = "https://balady-proxy-3qdz.zai-ai.site";
+
 // أيقونة باركود داخل لوحة النتيجة (مسح مباشر بلا صورة مرفوعة)
 const LIC_QR_ICON =
   '<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true">' +
@@ -3770,8 +3775,17 @@ function licBaladyFromHtml(html, pageUrl) {
   return licBaladyAggregateFromPaths(paths, pageUrl);
 }
 
-// جلب بيانات الرخصة من منصة بلدي — بالترتيب: دالة Appwrite إن ضُبطت ثم الجلب المباشر ثم الوكلاء العموميون
+// جلب بيانات الرخصة من منصة بلدي — بالترتيب: الوسيط المنشور ثم دالة Appwrite إن ضُبطت
+// ثم الجلب المباشر ثم الوكلاء العموميون (كل مسار مستقل، وأول ناجح يُعتمد)
 async function licFetchBaladyData(pageUrl) {
+  // 1) الوسيط الجاهز: يقرأ صفحة بلدي من الخادم ويعيد JSON مع ترويسات CORS — يعمل فوراً
+  if (BALADY_PROXY_URL) {
+    try {
+      const r = await licFetchWithTimeout(BALADY_PROXY_URL + "/api/balady?url=" + encodeURIComponent(pageUrl), 20000, {});
+      const out = await r.json();
+      if (out && out.ok) return out;
+    } catch (e) {}
+  }
   if (BALADY_FN_ID) {
     try {
       const r = await licFetchWithTimeout(ENDPOINT + "/functions/" + BALADY_FN_ID + "/executions", 22000, {
