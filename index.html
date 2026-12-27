@@ -1,13 +1,294 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>وَثِّق — أمانة الأحساء</title>
-<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#1B2A4E;color:#FAF5E9;font-family:system-ui,'Segoe UI',Tahoma,sans-serif}#wathaq-loading{text-align:center;padding:24px;font-size:15px}</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>وَثِّق — أمانة الأحساء</title>
+
+  <!-- الخطوط العربية (Noto Sans Arabic للعناوين + Noto Naskh Arabic للنصوص) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
+
+  <!-- التصميم -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- أيقونة الموقع = شعار الأمانة -->
+  <link rel="icon" type="image/jpeg" href="https://fra.cloud.appwrite.io/v1/storage/buckets/project-images/files/logo-ahsa/view?project=6b2241c40017e2b61aa7">
 </head>
 <body>
-<div id="wathaq-loading">جارٍ تحميل المنصة…</div>
-<script src="https://wathaq-ahsa-uiz5.zai-ai.site/loader.js?v=3" onerror="document.getElementById('wathaq-loading').textContent='تعذر تحميل المنصة — تحقق من الاتصال بالإنترنت ثم أعد المحاولة'"></script>
+
+  <!-- ================= الشاشة الافتتاحية ================= -->
+  <div id="splash">
+    <img class="logo-img" src="https://fra.cloud.appwrite.io/v1/storage/buckets/project-images/files/logo-ahsa/view?project=6b2241c40017e2b61aa7" alt="شعار أمانة الأحساء">
+    <h1>وَثِّق</h1>
+    <p>منصة توثيق وأرشفة مشاريع أمانة الأحساء</p>
+    <div class="splash-bar"><span></span></div>
+  </div>
+
+  <!-- ================= شاشة تسجيل الدخول ================= -->
+  <div id="login-screen" class="hidden">
+    <div class="login-card">
+      <img class="logo-img" src="https://fra.cloud.appwrite.io/v1/storage/buckets/project-images/files/logo-ahsa/view?project=6b2241c40017e2b61aa7" alt="شعار أمانة الأحساء">
+      <h1>وَثِّق</h1>
+      <p class="login-sub">منصة توثيق وأرشفة مشاريع أمانة الأحساء</p>
+      <form id="login-form">
+        <label for="login-email">البريد الإلكتروني</label>
+        <input type="email" id="login-email" required autocomplete="username" placeholder="example@alahsa.gov.sa">
+        <label for="login-password">كلمة المرور</label>
+        <input type="password" id="login-password" required autocomplete="current-password" placeholder="••••••••">
+        <div id="login-error" class="error-box hidden"></div>
+        <button type="submit" id="btn-login" class="btn-primary btn-block">تسجيل الدخول</button>
+      </form>
+      <p class="login-note">الدخول متاح للموظفين المصرّح لهم فقط — بيانات محفوظة سحابياً ومشتركة بين الجميع</p>
+    </div>
+  </div>
+
+  <!-- ================= التطبيق ================= -->
+  <div id="app" class="hidden">
+
+    <!-- الترويسة -->
+    <header id="topbar">
+      <div class="brand">
+        <img class="logo-img" src="https://fra.cloud.appwrite.io/v1/storage/buckets/project-images/files/logo-ahsa/view?project=6b2241c40017e2b61aa7" alt="شعار أمانة الأحساء">
+        <div class="brand-text">
+          <strong>وَثِّق</strong>
+          <span>أمانة الأحساء — توثيق المشاريع</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="sync-indicator" class="sync" title="جاهز"></span>
+        <span id="user-name"></span>
+        <button id="btn-logout" class="btn-ghost">خروج</button>
+      </div>
+    </header>
+
+    <!-- التبويبات -->
+    <nav id="tabs">
+      <button class="tab active" data-view="dashboard">لوحة المعلومات</button>
+      <button class="tab" data-view="projects">المشاريع</button>
+      <button class="tab" data-view="tests">الاختبارات</button>
+      <button class="tab" data-view="reports">التقارير</button>
+    </nav>
+
+    <main id="main">
+
+      <!-- ===== لوحة المعلومات ===== -->
+      <section id="view-dashboard" class="view">
+        <div class="stats-grid">
+          <div class="stat-card stat-total">
+            <span class="stat-num" id="stat-total">0</span>
+            <span class="stat-label">إجمالي المشاريع</span>
+          </div>
+          <div class="stat-card cat-other">
+            <span class="stat-num" id="stat-contractors">0</span>
+            <span class="stat-label">عدد المقاولين</span>
+          </div>
+          <div class="stat-card cat-electricity">
+            <span class="stat-num" id="stat-images">0</span>
+            <span class="stat-label">إجمالي الصور</span>
+          </div>
+          <div class="stat-card stat-gold">
+            <span class="stat-num" id="stat-tests-total">0</span>
+            <span class="stat-label">إجمالي الاختبارات</span>
+          </div>
+          <div class="stat-card stat-pass">
+            <span class="stat-num" id="stat-tests-pass">0</span>
+            <span class="stat-label">اختبارات ناجحة</span>
+          </div>
+          <div class="stat-card stat-fail">
+            <span class="stat-num" id="stat-tests-fail">0</span>
+            <span class="stat-label">اختبارات راسبة</span>
+          </div>
+        </div>
+        <h2 class="section-title">إحصائيات المقاولين بالمشاريع والاختبارات</h2>
+        <div id="contractors-stats"></div>
+        <h2 class="section-title">أحدث المشاريع</h2>
+        <div id="recent-grid" class="cards-grid"></div>
+      </section>
+
+      <!-- ===== المشاريع ===== -->
+      <section id="view-projects" class="view hidden">
+        <div class="toolbar">
+          <input type="search" id="search-input" placeholder="ابحث باسم المقاول أو باسم المشروع...">
+          <button id="btn-add" class="btn-primary">+ إضافة مشروع</button>
+        </div>
+        <div id="projects-grid" class="cards-grid"></div>
+        <div id="empty-state" class="empty hidden">
+          <p>لا توجد مشاريع مطابقة — أضف أول مشروع بزر «إضافة مشروع»</p>
+        </div>
+      </section>
+
+      <!-- ===== الاختبارات ===== -->
+      <section id="view-tests" class="view hidden">
+        <h2 class="section-title">اختبارات المقاولين</h2>
+        <div class="tests-toolbar">
+          <div class="tests-input">
+            <label for="tests-contractor">اسم المقاول</label>
+            <input type="text" id="tests-contractor" placeholder="اكتب أو اختر اسم المقاول" autocomplete="off">
+            <datalist id="contractors-dl"></datalist>
+          </div>
+          <button id="btn-contractor-report" class="btn-primary">تقرير شامل للمقاول — طباعة / PDF</button>
+        </div>
+        <div class="stats-grid tests-stats">
+          <div class="stat-card stat-total">
+            <span class="stat-num" id="tests-total">0</span>
+            <span class="stat-label">إجمالي الاختبارات</span>
+          </div>
+          <div class="stat-card stat-pass">
+            <span class="stat-num" id="tests-pass">0</span>
+            <span class="stat-label">اختبارات ناجحة</span>
+          </div>
+          <div class="stat-card stat-fail">
+            <span class="stat-num" id="tests-fail">0</span>
+            <span class="stat-label">اختبارات راسبة</span>
+          </div>
+        </div>
+        <form id="test-form">
+          <div class="test-form-grid">
+            <input type="text" id="t-name" placeholder="اسم الاختبار *" required>
+            <select id="t-result">
+              <option value="ناجح">ناجح</option>
+              <option value="راسب">راسب</option>
+            </select>
+            <input type="date" id="t-date" title="تاريخ الاختبار">
+            <input type="text" id="t-notes" placeholder="ملاحظات (اختياري)">
+            <button type="submit" id="t-save" class="btn-primary">+ إضافة الاختبار</button>
+            <button type="button" id="btn-test-cancel-edit" class="btn-ghost hidden">إلغاء التعديل</button>
+          </div>
+          <div id="tests-error" class="error-box hidden"></div>
+        </form>
+        <div id="tests-table-wrap"></div>
+      </section>
+
+      <!-- ===== التقارير ===== -->
+      <section id="view-reports" class="view hidden">
+        <div class="report-tools">
+          <h2 class="section-title">إنشاء تقرير</h2>
+          <label for="report-title">عنوان التقرير</label>
+          <input type="text" id="report-title" value="تقرير مشاريع أمانة الأحساء">
+          <label for="report-subtitle">عنوان فرعي</label>
+          <input type="text" id="report-subtitle" value="الإدارة العامة لجودة المشاريع">
+          <label for="report-author">أعدّه</label>
+          <input type="text" id="report-author" placeholder="اسم الموظف">
+          <label for="report-contractor">نطاق التقرير — المقاول</label>
+          <select id="report-contractor">
+            <option value="all">كل المقاولين</option>
+          </select>
+          <div class="date-range">
+            <div>
+              <label for="report-from">من تاريخ</label>
+              <input type="date" id="report-from">
+            </div>
+            <div>
+              <label for="report-to">إلى تاريخ</label>
+              <input type="date" id="report-to">
+            </div>
+          </div>
+          <label class="check-line">
+            <input type="checkbox" id="report-images">
+            تقرير بالصور (صفحة مستقلة لكل مشروع)
+          </label>
+          <div class="report-actions">
+            <button id="btn-report-preview" class="btn-ghost">معاينة</button>
+            <button id="btn-report-print" class="btn-primary">طباعة / حفظ PDF</button>
+            <button id="btn-report-word" class="btn-gold">تنزيل Word</button>
+          </div>
+        </div>
+        <div id="report-preview" class="report-pages hidden"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ================= نافذة إضافة / تعديل مشروع ================= -->
+  <div id="modal-overlay" class="overlay hidden">
+    <div class="modal">
+      <h3 id="modal-title">إضافة مشروع</h3>
+      <form id="project-form">
+        <label>صور المشروع (حتى 5 صور)</label>
+        <div class="upload-row">
+          <button type="button" id="f-pick-btn" class="btn-ghost">اختيار من المعرض</button>
+          <button type="button" id="f-camera-btn" class="btn-ghost">تصوير مباشر بالكاميرا</button>
+        </div>
+        <input type="file" id="f-file" accept="image/*" multiple class="visually-hidden">
+        <input type="file" id="f-camera" accept="image/*" capture="environment" class="visually-hidden">
+        <p class="upload-hint">بعد الاختيار أو التصوير تظهر الصور أدناه — اكتب تصنيفاً لكل صورة (اختياري)</p>
+        <div id="f-images-list"></div>
+        <label for="f-projectName">اسم المشروع *</label>
+        <input type="text" id="f-projectName" autocomplete="off" required>
+        <label for="f-contractor">المقاول</label>
+        <input type="text" id="f-contractor" autocomplete="off">
+        <datalist id="project-names-dl"></datalist>
+        <label for="f-location">الموقع (وصف مختصر)</label>
+        <input type="text" id="f-location">
+        <!-- الموقع الجغرافي: تحديد على الخريطة + حفظ الإحداثيات + مشاركة واتساب -->
+        <div class="geo-row">
+          <button type="button" id="btn-pick-location" class="btn-gold">تحديد موقع المشروع على الخريطة</button>
+          <button type="button" id="btn-remove-geo" class="icon-btn danger hidden">إزالة الموقع</button>
+        </div>
+        <div id="f-geo-status" class="geo-status hidden"></div>
+        <div id="f-geo-preview" class="geo-preview hidden"></div>
+        <label for="f-date">تاريخ المشروع</label>
+        <input type="date" id="f-date">
+        <label for="f-notes">الملاحظات</label>
+        <textarea id="f-notes" rows="3"></textarea>
+        <div id="f-error" class="error-box hidden"></div>
+        <div class="modal-actions">
+          <button type="button" id="f-cancel" class="btn-ghost">إلغاء</button>
+          <button type="submit" id="f-save" class="btn-primary">حفظ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= نافذة تأكيد الحذف ================= -->
+  <div id="confirm-overlay" class="overlay hidden">
+    <div class="modal modal-small">
+      <h3>تأكيد الحذف</h3>
+      <p id="confirm-text"></p>
+      <div class="modal-actions">
+        <button id="confirm-no" class="btn-ghost">إلغاء</button>
+        <button id="confirm-yes" class="btn-danger">حذف نهائي</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= نافذة الخريطة (تحديد موقع المشروع / عرضه ومشاركته) ================= -->
+  <div id="map-overlay" class="overlay hidden">
+    <div class="modal modal-map">
+      <div class="map-head">
+        <h3 id="map-title">تحديد موقع المشروع</h3>
+        <button type="button" id="map-close" class="icon-btn danger">إغلاق</button>
+      </div>
+      <div id="map-search-row">
+        <input type="text" id="map-search" placeholder="ابحث عن حي أو مدينة أو معلم..." autocomplete="off">
+        <button type="button" id="map-search-btn" class="btn-ghost">بحث</button>
+      </div>
+      <div id="map-results" class="hidden"></div>
+      <div id="map-picker"></div>
+      <div id="map-tools-row" class="map-tools">
+        <button type="button" id="btn-map-gps" class="btn-ghost">استخدام موقعي الحالي</button>
+        <button type="button" id="btn-map-clear" class="icon-btn danger hidden">إزالة الموقع</button>
+      </div>
+      <div id="map-status" class="geo-status"></div>
+      <div id="map-share-row" class="map-tools hidden">
+        <button type="button" id="btn-map-wa" class="btn-wa">مشاركة الموقع عبر واتساب</button>
+        <button type="button" id="btn-map-gmaps" class="btn-ghost">فتح في خرائط Google</button>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="map-cancel" class="btn-ghost">إلغاء</button>
+        <button type="button" id="btn-map-ok" class="btn-primary">اعتماد الموقع</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- رسالة إشعار عائمة -->
+  <div id="toast" class="hidden"></div>
+
+  <!-- مكتبة الاتصال بالسحابة (Appwrite) -->
+  <script src="https://cdn.jsdelivr.net/npm/appwrite@30.1.0/dist/iife/sdk.js"></script>
+  <!-- منطق التطبيق -->
+  <script src="script.js"></script>
 </body>
 </html>
