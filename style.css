@@ -1791,6 +1791,16 @@ input.lic-touched, textarea.lic-touched {
   background: #FBF4DC;
 }
 
+/* حقل رخصة مُثبَّت من منصة بلدي: بيانات رسمية مقفلة (قراءة فقط) */
+input.lic-locked, textarea.lic-locked {
+  background: #F1ECDD;
+  color: #2A3A5C;
+  border-color: #D8CDB2;
+  cursor: default;
+  -webkit-text-fill-color: #2A3A5C;
+  opacity: 1;
+}
+
 /* مجموعة حقول بيانات الرخصة داخل النموذج */
 .lic-fields {
   border: 1px solid var(--earth-pale);
